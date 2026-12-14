@@ -18,6 +18,17 @@
   - SessionGuard 验证逻辑未形成可供独立服务直接调用的验证 API。
 - 因此必须设计 **Core Identity Adapter**，禁止 Social 独立读取 Core 私有数据库绕过身份边界。
 
+### 1.1 Core 身份验证能力边界（明确声明，全文档一致）
+
+1. `gcos_session` 是 Core 现有会话机制的**输入参考**，不代表 Social 已有验证能力；Social 侧不存在可直接调用的验证实现。
+2. Core **尚无已确认的独立 M2M / Token 验证 API**。任何"服务间已可验证"的说法均为未证实假设。
+3. Social **不得自行解码、伪造或假定 Core Session 是 JWT**。Core 会话为不透明 Cookie，内部结构未确认，禁止按 JWT 解析。
+4. Cookie 验证只能作为**未来集成目标**，不得在代码中直接实现为真实 Core API 调用；当前仅可通过 Adapter 接口占位。
+5. 开发阶段使用 `MockIdentityAdapter`（明确标注），所有身份判定来自该 Mock，不接触 Core 生产会话。
+6. Mock 用户、租户、角色、权限必须带**明显的测试环境标记**（如 `mock_` 前缀、`env=TEST` 声明、响应头 `X-Mock-Identity: true`），禁止与真实身份混淆或进入生产路径。
+
+以上边界在 `03_SYSTEM_ARCHITECTURE.md`、`06_OPENAPI.yaml`（`securitySchemes.coreSessionCookie` 与 `AWAITING_INTEGRATION_CONTRACT`）、`docs/02-contracts/GCOS_SOCIAL_INTEGRATION_CONTRACT.md` 中保持一致。真实集成须经正式 Core 契约确认后方可解除。
+
 ---
 
 ## 2. Core Identity Adapter 契约（待集成，不得虚构现成接口）
@@ -37,9 +48,10 @@
 
 ### 2.1 降级与隔离
 
-- 开发期使用 Mock Identity Adapter（明确标注），不连接 Core 生产。
+- 开发期使用 `MockIdentityAdapter`（明确标注、带测试环境标记，见 §1.1 第 6 条），不连接 Core 生产。
 - 集成期通过认证后的网关/服务间契约，不依赖跨域 Cookie 直传身份。
-- 不从客户端请求头信任租户身份。
+- 不从客户端请求头信任租户身份；`tenant_id` 只能由可信身份上下文注入。
+- 任何将 Mock 身份用于生产路径、或把 Mock 结果表述为真实 Core 验证的做法均被禁止。
 
 ---
 

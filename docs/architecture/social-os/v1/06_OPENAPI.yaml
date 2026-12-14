@@ -106,6 +106,21 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
 
+    Unauthorized:
+      description: 未认证或会话过期（由 Core Identity Adapter 判定；开发期为 Mock）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotSupported:
+      description: 平台能力不支持 / 应用未获审核（NOT_APPROVED / BLOCKED_EXTERNAL）；不得用 Mock 冒充
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    StaleData:
+      description: 数据为历史快照/延迟同步，非实时；伴随 data_freshness 字段
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
   schemas:
     ApiError:
       type: object
@@ -294,6 +309,189 @@ components:
         risk_note: { type: string }
         status: { type: string, enum: [GENERATED, ACCEPTED, REJECTED, EXECUTED, EXPIRED] }
 
+
+    CreateWorkspaceRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        default_timezone: { type: string, description: IANA 时区，如 Asia/Shanghai }
+        default_locale: { type: string, description: BCP-47 语言标签 }
+      description: core_tenant_id 由可信身份上下文注入，禁止客户端传入
+    UpdateWorkspaceRequest:
+      type: object
+      properties:
+        name: { type: string }
+        status: { type: string, enum: [ACTIVE, SUSPENDED, ARCHIVED] }
+        default_timezone: { type: string }
+        default_locale: { type: string }
+    InviteMemberRequest:
+      type: object
+      required: [core_user_id, role]
+      properties:
+        core_user_id: { type: string, description: Core 权威用户 ID，非 Social 自建 }
+        role: { type: string, enum: [ADMIN, CONTENT_MANAGER, PUBLISHER, ANALYST, CRM, ADS_MANAGER, COLLABORATOR, VIEWER] }
+    AuthorizeConnectionRequest:
+      type: object
+      required: [platform, redirect_uri]
+      properties:
+        platform: { type: string, enum: [YOUTUBE, INSTAGRAM, FACEBOOK_PAGE, TIKTOK] }
+        redirect_uri: { type: string, format: uri, description: 必须为已注册的白名单回调地址 }
+        scopes: { type: array, items: { type: string }, description: 最小权限范围 }
+      description: 仅返回官方 OAuth 跳转 URL；不在 Social 保存平台密码
+    CreateContentRequest:
+      type: object
+      required: [content_type]
+      properties:
+        content_type: { type: string, enum: [VIDEO, SHORT_VIDEO, IMAGE, CAROUSEL, TEXT, LINK, ARTICLE, AUDIO] }
+        title: { type: string }
+        description: { type: string }
+        creator_id: { type: string, format: ulid, nullable: true }
+        brand_id: { type: string, format: ulid, nullable: true }
+        source_language: { type: string }
+    UpdateContentRequest:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [DRAFT, READY, REVIEW_REQUIRED] }
+      description: 状态转换受状态机约束，非法跳转返回 409
+    CreateContentVersionRequest:
+      type: object
+      required: [content_payload, language]
+      properties:
+        language: { type: string, description: BCP-47 }
+        content_payload: { type: object, description: 平台无关正文结构；AI 不得覆盖原始版本 }
+        source_version_id: { type: string, format: ulid, nullable: true }
+    ApproveContentRequest:
+      type: object
+      properties:
+        decision: { type: string, enum: [APPROVE, REJECT] }
+        note: { type: string }
+    CreateAiTaskRequest:
+      type: object
+      required: [task_type]
+      properties:
+        task_type: { type: string, enum: [SUMMARIZE, TRANSLATE, CAPTION, SHORT_CLIP, TITLE, TAGS, REWRITE, QUALITY_CHECK] }
+        input_reference: { type: string, description: 媒体/内容引用，不含文件本体 }
+        source_language: { type: string }
+        target_languages: { type: array, items: { type: string } }
+        prompt_template: { type: string }
+        provider_hint: { type: string, description: 建议 Provider，不代表已配置 }
+      description: 成本预估与权限由服务端决定；结果默认草稿
+    ConfirmAiResultRequest:
+      type: object
+      required: [accepted]
+      properties:
+        accepted: { type: boolean }
+        edited_payload: { type: object, nullable: true, description: 人工修改后的内容 }
+    InitUploadRequest:
+      type: object
+      required: [media_type, mime_type, size_bytes, checksum]
+      properties:
+        media_type: { type: string, enum: [VIDEO, IMAGE, AUDIO, SUBTITLE, COVER] }
+        mime_type: { type: string }
+        size_bytes: { type: integer, format: int64 }
+        checksum: { type: string, description: 完整性校验值 }
+        filename_hint: { type: string }
+    UploadChunkRequest:
+      type: object
+      required: [chunk_index, data]
+      properties:
+        chunk_index: { type: integer, minimum: 0 }
+        data: { type: string, format: byte, description: base64 分片数据；生产建议直传对象存储签名 URL }
+    CompleteUploadRequest:
+      type: object
+      required: [total_chunks]
+      properties:
+        total_chunks: { type: integer, minimum: 1 }
+        checksum: { type: string }
+    GetDownloadUrlRequest:
+      type: object
+      properties:
+        purpose: { type: string, enum: [PREVIEW, EDIT, PUBLISH] }
+        expires_in_seconds: { type: integer, minimum: 60, maximum: 3600 }
+      description: 受控签名 URL；校验扫描状态与工作空间权限
+    CreatePublishJobRequest:
+      type: object
+      required: [content_version_id, connection_id]
+      properties:
+        content_version_id: { type: string, format: ulid }
+        connection_id: { type: string, format: ulid }
+        scheduled_at: { type: string, format: date-time, nullable: true, description: UTC 存储，按工作空间时区展示 }
+        timezone: { type: string, description: IANA 时区，用于夏令时换算 }
+      description: 每条内容 x 每个平台账号生成独立任务；ACCEPTED 不等于 PUBLISHED
+    ActionRequest:
+      type: object
+      properties:
+        reason: { type: string, description: 取消/回查/提交等操作的原因，可空 }
+        force: { type: boolean, default: false }
+    ReplyEngagementRequest:
+      type: object
+      required: [body]
+      properties:
+        body: { type: string, description: 商户确认后的回复正文；AI 建议须经人工确认 }
+        ai_suggestion_id: { type: string, format: ulid, nullable: true }
+    CreateManualEngagementRequest:
+      type: object
+      required: [event_type, occurred_at]
+      properties:
+        event_type: { type: string }
+        occurred_at: { type: string, format: date-time }
+        summary: { type: string }
+        source: { type: string, enum: [MANUAL], default: MANUAL, description: 必须标记 MANUAL，不得伪装官方数据 }
+    SyncAnalyticsRequest:
+      type: object
+      properties:
+        connection_id: { type: string, format: ulid, nullable: true }
+        metric_codes: { type: array, items: { type: string } }
+        period_start: { type: string, format: date-time }
+        period_end: { type: string, format: date-time }
+      description: 按平台限流与配额同步；不得将延迟数据标为实时
+    CreateGrowthPageRequest:
+      type: object
+      required: [page_reference]
+      properties:
+        page_reference: { type: string, description: W1/W3 Website Engine 页面引用，不自建渲染内核 }
+        bindings: { type: object, description: 内容/商品/课程动态绑定，具体契约待 W1/W3 确认 }
+    CreateLeadRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        email_reference: { type: string, nullable: true, description: 脱敏引用，不存明文敏感资料 }
+        source_touchpoint_id: { type: string, format: ulid, nullable: true }
+        note: { type: string }
+    QualifyLeadRequest:
+      type: object
+      required: [lifecycle_status]
+      properties:
+        lifecycle_status: { type: string, enum: [QUALIFIED, CONTACTED, ENGAGED, CONVERTED, DISQUALIFIED, LOST, ARCHIVED] }
+        note: { type: string }
+    CreateAdCampaignRequest:
+      type: object
+      required: [ad_account_id, name, currency]
+      properties:
+        ad_account_id: { type: string, format: ulid }
+        name: { type: string }
+        objective: { type: string }
+        currency: { type: string, description: ISO-4217；预算必须有币种 }
+        budget_amount: { type: number, description: 预算上限，不等于实际花费 }
+    ChangeAdBudgetRequest:
+      type: object
+      required: [currency, amount]
+      properties:
+        currency: { type: string }
+        amount: { type: number }
+        reason: { type: string }
+      description: 超过阈值需二次确认与审批审计；不触碰真实广告资金
+    AcceptRecommendationRequest:
+      type: object
+      required: [accepted]
+      properties:
+        accepted: { type: boolean }
+        note: { type: string }
+      description: 仅记录采纳意图，不代表自动执行高风险动作
 paths:
   # ---------- Workspace ----------
   /workspaces:
@@ -307,6 +505,14 @@ paths:
       tags: [Workspace]
       summary: 创建工作空间（绑定可信 core_tenant_id）
       operationId: createWorkspace
+      x-permission: social.workspace.manage
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWorkspaceRequest'
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
       responses:
         '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Workspace' } } } }
@@ -324,6 +530,14 @@ paths:
       tags: [Workspace]
       summary: 更新工作空间（需 social.workspace.manage）
       operationId: updateWorkspace
+      x-permission: social.workspace.manage
+      x-idempotency: optional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateWorkspaceRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK }
@@ -340,6 +554,14 @@ paths:
       tags: [Workspace]
       summary: 邀请成员
       operationId: inviteMember
+      x-permission: social.workspace.manage
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteMemberRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
       responses:
         '201': { description: Created }
@@ -359,6 +581,14 @@ paths:
       tags: [Connection]
       summary: 发起官方 OAuth（生成 state 防 CSRF）
       operationId: authorizeConnection
+      x-permission: social.connection.manage
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorizeConnectionRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: 返回官方授权 URL }
@@ -377,6 +607,11 @@ paths:
       tags: [Connection]
       summary: 解除连接并清理凭证
       operationId: revokeConnection
+      x-permission: social.connection.manage
+      x-idempotency: optional
+      requestBody:
+        required: false
+        description: No request body; identified by resource id and idempotency key
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '204': { description: No Content }
@@ -402,6 +637,14 @@ paths:
       tags: [Content]
       summary: 创建内容（DRAFT）
       operationId: createContent
+      x-permission: social.content.create
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateContentRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
       responses:
         '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Content' } } } }
@@ -418,6 +661,14 @@ paths:
       tags: [Content]
       summary: 更新内容（需 social.content.edit）
       operationId: updateContent
+      x-permission: social.content.edit
+      x-idempotency: optional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateContentRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK }
@@ -427,6 +678,14 @@ paths:
       tags: [Content]
       summary: 创建内容版本
       operationId: createContentVersion
+      x-permission: social.content.edit
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateContentVersionRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
       responses:
         '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/ContentVersion' } } } }
@@ -435,6 +694,14 @@ paths:
       tags: [Content]
       summary: 审批内容（需 social.content.approve）
       operationId: approveContent
+      x-permission: social.content.approve
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveContentRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK }
@@ -446,6 +713,14 @@ paths:
       tags: [AI]
       summary: 创建 AI 任务（默认草稿，不自动发布）
       operationId: createAiTask
+      x-permission: social.ai.execute
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAiTaskRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
       responses:
         '202': { description: Accepted }
@@ -463,6 +738,14 @@ paths:
       tags: [AI]
       summary: 确认 AI 结果（人工控制）
       operationId: confirmAiResult
+      x-permission: social.ai.execute
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmAiResultRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK }
@@ -473,6 +756,14 @@ paths:
       tags: [Media]
       summary: 初始化分片上传
       operationId: initUpload
+      x-permission: social.media.upload
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitUploadRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '201': { description: Created with upload session }
@@ -481,6 +772,14 @@ paths:
       tags: [Media]
       summary: 上传分片（支持断点续传）
       operationId: uploadChunk
+      x-permission: social.media.upload
+      x-idempotency: optional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadChunkRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK }
@@ -489,6 +788,14 @@ paths:
       tags: [Media]
       summary: 完成上传（触发扫描与处理）
       operationId: completeUpload
+      x-permission: social.media.upload
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteUploadRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '202': { description: Accepted }
@@ -497,6 +804,14 @@ paths:
       tags: [Media]
       summary: 获取限时签名下载 URL（需归属/扫描状态校验）
       operationId: getDownloadUrl
+      x-permission: social.media.read
+      x-idempotency: none
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetDownloadUrlRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK with expiring URL }
@@ -508,6 +823,14 @@ paths:
       tags: [Publishing]
       summary: 创建发布任务（每目标连接独立任务）
       operationId: createPublishJob
+      x-permission: social.publish.execute
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePublishJobRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
       responses:
         '202': { description: Accepted, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PublishJob' } } } } }
@@ -532,6 +855,14 @@ paths:
       tags: [Publishing]
       summary: 取消未执行排期
       operationId: cancelPublishJob
+      x-permission: social.publish.execute
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK }
@@ -540,6 +871,14 @@ paths:
       tags: [Publishing]
       summary: 回查平台发布状态（超时先回查，不重复发布）
       operationId: recheckPublishJob
+      x-permission: social.publish.execute
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK }
@@ -566,6 +905,14 @@ paths:
       tags: [Engagement]
       summary: 回复互动（需平台能力与非高风险校验）
       operationId: replyEngagement
+      x-permission: social.engagement.reply
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplyEngagementRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '201': { description: Created }
@@ -575,6 +922,14 @@ paths:
       tags: [Engagement]
       summary: 人工记录互动（标记 MANUAL）
       operationId: createManualEngagement
+      x-permission: social.engagement.manage
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateManualEngagementRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '201': { description: Created }
@@ -601,6 +956,14 @@ paths:
       tags: [Analytics]
       summary: 触发数据同步任务
       operationId: syncAnalytics
+      x-permission: social.analytics.sync
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncAnalyticsRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
       responses:
         '202': { description: Accepted }
@@ -618,6 +981,14 @@ paths:
       tags: [GrowthPage]
       summary: 创建 Growth Page（绑定 W1/W3 page_reference）
       operationId: createGrowthPage
+      x-permission: social.growthpage.manage
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGrowthPageRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/GrowthPage' } } } }
@@ -626,6 +997,14 @@ paths:
       tags: [GrowthPage]
       summary: 通过 Website Engine 发布（不自建引擎）
       operationId: publishGrowthPage
+      x-permission: social.growthpage.publish
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '202': { description: Accepted }
@@ -643,6 +1022,14 @@ paths:
       tags: [CRM]
       summary: 创建线索
       operationId: createLead
+      x-permission: social.crm.manage
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLeadRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
       responses:
         '201': { description: Created }
@@ -651,6 +1038,14 @@ paths:
       tags: [CRM]
       summary: 线索资格判定（状态变更记录操作者与来源）
       operationId: qualifyLead
+      x-permission: social.crm.manage
+      x-idempotency: optional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QualifyLeadRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK }
@@ -669,6 +1064,14 @@ paths:
       tags: [Ads]
       summary: 创建广告活动草稿
       operationId: createAdCampaign
+      x-permission: social.ads.manage
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAdCampaignRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
       responses:
         '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/AdCampaign' } } } }
@@ -677,6 +1080,14 @@ paths:
       tags: [Ads]
       summary: 提交平台（需明确用户授权与能力检查）
       operationId: submitAdCampaign
+      x-permission: social.ads.manage
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '202': { description: Accepted }
@@ -686,6 +1097,14 @@ paths:
       tags: [Ads]
       summary: 修改预算（需 ads.budget.approve 与阈值二次确认）
       operationId: changeAdBudget
+      x-permission: social.ads.budget.approve
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeAdBudgetRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK }
@@ -705,6 +1124,14 @@ paths:
       tags: [Insights]
       summary: 采纳建议（可生成任务，不自动执行高风险动作）
       operationId: acceptRecommendation
+      x-permission: social.insights.manage
+      x-idempotency: required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptRecommendationRequest'
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
       responses:
         '200': { description: OK }
@@ -718,3 +1145,69 @@ paths:
       parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/Cursor' }]
       responses:
         '200': { description: OK }
+
+# ===========================================================================
+# API 追溯清单（对照 02_PRODUCT_DOMAIN_SPECIFICATION.md 各域 API 需求）
+# 状态：DEFINED=已在本契约定义 / DEFERRED=本阶段延后（有业务依据，后续补）
+#       OUT_OF_SCOPE=不属于当前范围（明确理由）
+# 规则：不得为增加数量而创建无业务依据的接口；DEFERRED 项均在域规格中有来源。
+# ===========================================================================
+x-api-traceability:
+  source_doc: 02_PRODUCT_DOMAIN_SPECIFICATION.md
+  status_legend:
+    DEFINED: 已在 paths 中定义完整操作
+    DEFERRED: 域规格有业务依据，本阶段延后到后续阶段细化
+    OUT_OF_SCOPE: 明确不属于当前范围
+  domains:
+    SOC-01_Workspace_Creator:
+      DEFINED: [GET/POST /workspaces, GET/PATCH /workspaces/{id}, GET/POST /workspaces/{id}/members]
+      DEFERRED: ["PATCH/DELETE /workspaces/{id}/members/{mid}", "GET/POST /creators", "GET/POST /brands", "DELETE /workspaces/{id}"]
+      reason: Creator/Brand 依赖 04 数据模型细化；成员移除需成员状态机确认
+    SOC-02_Social_Connections:
+      DEFINED: [GET /connections, POST /connections/{platform}/authorize, GET /connections/callback, DELETE /connections/{id}, GET /connections/{id}/capabilities]
+      DEFERRED: ["POST /connections/{id}/reauthorize", "POST /connections/{id}/sync"]
+      reason: 重新授权/手动同步依赖平台 Adapter 与 OAuth 契约冻结
+    SOC-03_Content_Studio:
+      DEFINED: [GET/POST /content, GET/PATCH /content/{id}, POST /content/{id}/versions, POST /content/{id}/approve]
+      DEFERRED: ["DELETE /content/{id}", "GET /content/{id}/history", "POST /content/{id}/submit-review"]
+      reason: 版本历史与审批流状态机在 SOC-3 细化
+    SOC-04_AI_Production:
+      DEFINED: [POST /ai/tasks, GET /ai/tasks/{id}, POST /ai/tasks/{id}/confirm]
+      DEFERRED: ["POST /ai/tasks/{id}/cancel", "GET /ai/providers"]
+      reason: Provider 注册表配置依赖真实 AI Provider 选型（设计未决）
+    SOC-05_Media_Infrastructure:
+      DEFINED: [POST /media/init-upload, PUT /media/{id}/chunk, POST /media/{id}/complete, POST /media/{id}/download-url]
+      DEFERRED: ["GET /media/{id}", "GET /media/{id}/status", "DELETE /media/{id}"]
+      reason: 媒体查询/删除依赖对象存储生命周期策略确认
+    SOC-06_Publishing_Center:
+      DEFINED: [GET/POST /publishing/jobs, GET /publishing/jobs/{id}, POST /publishing/jobs/{id}/cancel, POST /publishing/jobs/{id}/recheck, GET /publishing/calendar]
+      DEFERRED: []
+    SOC-07_Engagement_Center:
+      DEFINED: [GET /engagement, POST /engagement/{id}/reply, POST /engagement/manual]
+      DEFERRED: ["GET /engagement/{id}", "POST /engagement/import", "POST /engagement/{id}/convert-to-lead"]
+      reason: CSV 导入与线索转换依赖权限与 CRM Link 契约
+    SOC-08_Analytics_Attribution:
+      DEFINED: [GET /analytics/metrics, GET /analytics/attribution, POST /analytics/sync]
+      DEFERRED: ["GET /analytics/content", "GET /analytics/accounts", "GET /analytics/metrics/{code}", "GET /analytics/freshness"]
+      reason: 指标目录与口径版本在指标定义表冻结后补
+    SOC-09_Growth_Page:
+      DEFINED: [GET/POST /growth-pages, POST /growth-pages/{id}/publish]
+      DEFERRED: ["PATCH /growth-pages/{id}", "GET /growth-pages/{id}/analytics", "POST /growth-pages/{id}/binding"]
+      reason: 动态绑定依赖 W1/W3 Website Engine 契约（GAP-014）
+    SOC-10_CRM_Opportunities:
+      DEFINED: [GET/POST /leads, POST /leads/{id}/qualify]
+      DEFERRED: ["PATCH /leads/{id}", "GET/POST /opportunities", "POST /opportunities/{id}/convert", "GET /leads/{id}/touchpoints"]
+      reason: Opportunity 对象与归因触点关联在 SOC-6 细化
+    SOC-11_Global_Ads:
+      DEFINED: [GET/POST /ads/campaigns, POST /ads/campaigns/{id}/submit, POST /ads/campaigns/{id}/budget]
+      DEFERRED: ["GET/POST /ads/accounts", "PATCH /ads/campaigns/{id}", "GET /ads/reports"]
+      reason: 广告账户连接与报告依赖平台 Ads API 审核（GAP-013, BLOCKED_EXTERNAL）
+    SOC-12_Growth_Intelligence:
+      DEFINED: [GET /insights/recommendations, POST /insights/recommendations/{id}/accept, POST /audit]
+      DEFERRED: ["POST /insights/recommendations/{id}/reject", "GET /insights/experiments", "POST /insights/experiments"]
+      reason: 实验与效果回收在 SOC-9 细化
+  notes:
+    - "所有写操作已补 requestBody / Request Schema / 权限(x-permission) / 幂等(x-idempotency)。"
+    - "DEFINED 写操作的标准错误响应组件见 components.responses（BadRequest/Forbidden/NotFound/Conflict/TooMany/Unauthorized/NotSupported/StaleData）。"
+    - "本契约不定义真实 Core M2M/Token 验证；securitySchemes.coreSessionCookie 标注 AWAITING_INTEGRATION_CONTRACT。"
+    - "平台能力相关写操作保留 501 NotSupported 语义，禁止 Mock 冒充生产。"

@@ -141,7 +141,15 @@ GitHub 连接器（`github@workbuddy-connector-plugins-official`）的写入 API
 
 ## 6. SOC-1 准入建议
 
-**准入状态：`NOT_AUTHORIZED`**
+**准入状态：`NOT_AUTHORIZED`**（本次审计修复不授予 SOC-1 启动权限）
+
+**三类能力闸门**（与 `17_SOC1_IMPLEMENTATION_TASKBOOK.md` §13、`16_GAP_REGISTER.md` §8、`docs/04-gates/GCOS_SOCIAL_GAP_REGISTER.md` §9 统一定义）：
+
+- **A 可独立开发（Mock-only）**：领域模型、Workspace/Creator、内容、AI/媒体 Adapter、发布状态机、互动、Analytics、Growth Page 适配层、CRM、Growth Intelligence、队列——授权后可用明确标记的 Mock 在独立工作区推进。
+- **B 等待 Core 契约（仅 Mock Adapter）**：Core Session 验证、Tenant/Merchant 映射、动态 RBAC、Core 商品/订单/支付/退款引用、订阅计费、W1/W3 契约——未验证不得宣称真实集成。
+- **C 等待外部审核（闸门保持）**：真实账号授权/发布/评论私信/广告/平台数据/Provider——不得以 Mock 冒充生产能力。
+
+统一规则：A 类与 B 类接口定义可在授权后独立推进；真实 Core 集成（B 类实现）与 C 类受各自 Gate 限制。此分类不等于启动授权。
 
 建议按顺序满足以下条件后再由产品负责人授权 SOC-1：
 

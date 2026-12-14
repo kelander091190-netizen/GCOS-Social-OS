@@ -140,3 +140,11 @@
 | C 类缺口有明确解除路径 | ✅ 已定义 |
 | D / E 类缺口不影响 SOC-0 交付完整性 | ✅ 不影响 |
 | 可进入 SOC-1 | ❌ 不可（A 类未解除） |
+
+**SOC-1 能力闸门（与 `docs/architecture/social-os/v1/17_SOC1_IMPLEMENTATION_TASKBOOK.md` §13 / `16_GAP_REGISTER.md` §8 统一）**：`SOC-1_STATUS: NOT_AUTHORIZED`。能力分三类——
+
+- **A 可独立开发（Mock-only）**：领域模型、Workspace/Creator、内容、AI/媒体 Adapter、发布状态机、互动、Analytics、Growth Page 适配层、CRM、Growth Intelligence、队列——授权后可用明确标记的 Mock 在独立工作区推进。
+- **B 等待 Core 契约（仅 Mock Adapter）**：Core Session 验证、Tenant/Merchant 映射、动态 RBAC、Core 商品/订单/支付/退款引用、订阅计费、W1/W3 契约——未验证不得宣称真实集成。
+- **C 等待外部审核（闸门保持）**：真实账号授权/发布/评论私信/广告/平台数据/Provider——不得以 Mock 冒充生产能力。
+
+统一规则：A 类与 B 类接口定义可在授权后独立推进；真实 Core 集成（B 类实现）与 C 类受各自 Gate 限制。本分类不授予 SOC-1 启动权限。

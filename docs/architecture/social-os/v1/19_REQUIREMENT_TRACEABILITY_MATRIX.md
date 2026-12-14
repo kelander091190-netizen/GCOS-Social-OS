@@ -120,3 +120,22 @@
 | 15 | SOC-1 任务书可实施 | 17 |
 | 16 | 文档契约一致性检查 | 最终报告 §一致性 |
 | 17 | GitHub 提交与 SHA256 | 20 + 最终报告 |
+
+---
+
+## 6. SOC-0.1 审计修复追溯（SOC-0.1-AUDIT-REMEDIATION-001）
+
+| 审计项 | 问题 | 修复落点 | 状态 |
+|---|---|---|---|
+| P1-01 | SOC-1 准入 Gate 不一致 | 17 §13、16 §8、04-gates §9、FINAL §6（A/B/C 闸门） | 已修复 |
+| P1-02 | OpenAPI 写操作不完整 | 06（29 写操作补 Request Schema/x-permission/x-idempotency + x-api-traceability） | 已修复 |
+| P1-03 | Core 身份边界不清 | 09 §1.1、03 §14.2、06 securitySchemes、契约 C-01 | 已修复 |
+| P1-04 | Core 基线证据缺失 | 新增 `docs/01-baseline/CORE_BASELINE_EVIDENCE_MATRIX.md` + 01/16 交叉引用 | 已修复 |
+| P2-01 | 文件数量混淆 | 审计报告以 GitHub API 区分仓库总数/PR 变更数 | 已修复 |
+| P2-02 | Commit SHA 过期 | 审计报告分别记录初始/修订/PR HEAD SHA | 已修复 |
+| P2-03 | 官方证据分级 | OFFICIAL_API_EVIDENCE.md 四级重构 + 08 联动 | 已修复 |
+| P2-04 | 公开仓库日志/敏感信息 | .gitignore + 远程删除工作日志 + 审计报告披露历史残留 | 已修复（历史残留披露） |
+| 文档联动 | 只改 Gap 不改任务书 | 01/03/06/08/09/15/16/17/18/19/FINAL 全部同步 | 已执行 |
+| 测试验收 | 测试需真实执行 | 审计报告 §6 十项测试真实结果，NOT_RUN 如实标注 | 见审计报告 |
+
+本次修复的详细证据、命令与最终状态见 `SOC-0.1_AUDIT_REMEDIATION_REPORT.md`。

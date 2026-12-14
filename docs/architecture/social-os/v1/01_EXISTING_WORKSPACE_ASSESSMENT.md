@@ -170,6 +170,8 @@
 | C-10 | Core Migration 权威账本与磁盘文件存在缺口 | 引用，写入 16 Gap |
 
 > 本评估**未访问** `kelander091190-netizen/gcos` 仓库，未读取 Core 源码，符合"不重复扫描 Core"原则。
+>
+> **证据状态（SOC-0.1 P1-04）**：上表 C-01~C-10 均为 Master Architecture 转述，证据等级 `PARTIALLY_VERIFIED`，**非 Core 原始证据**。完整的 9 字段证据矩阵（能力/来源文件/来源路径/证据类型/核验方式/日期/结论/限制/后续动作）见 `docs/01-baseline/CORE_BASELINE_EVIDENCE_MATRIX.md`；其中明确当前 VERIFIED 项为 0。
 
 ---
 

@@ -10,7 +10,9 @@
 | 核验执行人 | `UNKNOWN` |
 | 核验完成日期 | `UNKNOWN` |
 | 核验结论 | **NOT_VERIFIED — GCOS Core 工作区尚未提供真实技术基线报告** |
-| 最后更新 | 2026-12-14 |
+| 最后更新 | 2026-12-14（SOC-0.1 审计修复：补充证据矩阵引用） |
+
+> **证据状态说明（SOC-0.1 P1-04）**：本报告的逐项核验状态见配套文件 `CORE_BASELINE_EVIDENCE_MATRIX.md`。该矩阵为每项 Core 能力标注 `VERIFIED`/`PARTIALLY_VERIFIED`/`NOT_VERIFIED`/`UNKNOWN`/`BLOCKED_EXTERNAL`/`BLOCKED_AUTH`，并记录来源文件、路径、证据类型、核验方式、日期、结论、限制与后续动作。**当前无任何项达到 VERIFIED**：Core 基线原件未归档，所有已知结论均为 Master Architecture v1.0 转述，最高 `PARTIALLY_VERIFIED`。
 
 ---
 

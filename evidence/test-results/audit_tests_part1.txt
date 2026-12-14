@@ -1,0 +1,30 @@
+[T1] OpenAPI YAML 语法验证
+  CMD: 结构扫描：tab 字符 / 顶层重复键
+  RESULT: tabs=none; top_keys=['info', 'servers', 'security', 'tags', 'components', 'paths', 'x-api-traceability']; dup_keys=none
+  STATUS: PASS
+  FAIL: -  FIX: -
+[T2] OpenAPI Schema 与引用完整性
+  CMD: 解析所有 $ref 并对照 components 定义
+  RESULT: refs=49; unresolved=none; schemas=47; responses=8
+  STATUS: PASS
+  FAIL: -  FIX: -
+[T3] API 路径与产品需求追溯完整性
+  CMD: 检查 x-api-traceability 域覆盖 + 路径唯一性
+  RESULT: traceability_block=True; domains_covered=12/12; api_paths=41 unique=41
+  STATUS: PASS
+  FAIL: -  FIX: -
+[T4] Core Identity Mock 边界检查
+  CMD: 关键词一致性扫描（09/03/06/契约）
+  RESULT: {"gcos_session_input_ref": true, "no_m2m": true, "no_jwt_assume": true, "mock_adapter": true, "test_marker": true, "cross_ref_03": true, "cross_ref_06": true, "cross_ref_contract": true}
+  STATUS: PASS
+  FAIL: -  FIX: -
+[T5] SOC-1 Gate 一致性检查
+  CMD: 四文档均含 NOT_AUTHORIZED + A/B/C 三类闸门
+  RESULT: {"17": true, "16": true, "04": true, "FINAL": true}
+  STATUS: PASS
+  FAIL: -  FIX: -
+[T6] Core 基线证据状态检查
+  CMD: 检查矩阵含 9 字段 + VERIFIED=0 + PARTIALLY_VERIFIED 存在
+  RESULT: verified_zero=True; partially_verified_mentions=13; nine_fields=True
+  STATUS: PASS
+  FAIL: -  FIX: -

@@ -60,6 +60,14 @@
 - 缓存短期授权上下文，但不得建立第二套权威用户体系。
 - 所有敏感操作前重新验证身份。
 
+**身份验证能力边界（与 `docs/architecture/social-os/v1/09_SECURITY_AND_IDENTITY.md` §1.1 一致）：**
+
+- `gcos_session` 仅为 Core 会话机制的输入参考，Social 侧无现成验证能力。
+- Core 无已确认的独立 M2M / Token 验证 API；不得假定存在。
+- Social 不得解码、伪造或假定 Core Session 是 JWT（不透明 Cookie，内部结构未确认）。
+- Cookie 验证仅为未来集成目标，不得实现为真实 Core API 调用。
+- 开发期使用带测试标记的 `MockIdentityAdapter`；真实集成须本契约正式冻结后执行。
+
 **待 Core 确认（冻结字段）：**
 
 ```yaml

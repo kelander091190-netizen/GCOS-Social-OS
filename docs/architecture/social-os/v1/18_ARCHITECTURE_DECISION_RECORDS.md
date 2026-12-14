@@ -123,6 +123,30 @@
 - 决策：默认 First/Last/Linear/Position/Unattributed 规则；AI 估算标 ESTIMATED，不作财务事实。
 - 理由：避免相关当因果、估算当事实。
 
+### ADR-SOC-023 SOC-1 能力三分闸门（审计修复 P1-01）
+- 状态：ACCEPTED
+- 决策：能力分 A 可独立开发（Mock-only）/ B 等待 Core 契约（仅 Mock Adapter）/ C 等待外部审核（闸门保持）；A 类与 B 类接口定义可在授权后独立推进，真实 Core 集成与 C 类受各自 Gate 限制。
+- 理由：统一四份文档的准入表述，避免"NOT_AUTHORIZED"与"CRITICAL 不阻断"的语义冲突。本决策不授予 SOC-1 启动权限。
+- 影响：17 任务书 §13、16 Gap §8、04-gates Gap §9、FINAL §6。
+
+### ADR-SOC-024 Core 身份仅输入参考，禁止解码/伪造/假定 JWT（审计修复 P1-03）
+- 状态：ACCEPTED
+- 决策：`gcos_session` 仅为输入参考；Core 无已确认 M2M/Token 验证 API；禁止解码/伪造/假定 Session 为 JWT；开发期用带测试标记的 MockIdentityAdapter；真实集成须正式 Core 契约。
+- 理由：防止把未验证的 Core 能力当作现成接口，避免身份边界被 Mock 结果污染。
+- 影响：09 §1.1、03 §14.2、06 securitySchemes、Integration Contract C-01。
+
+### ADR-SOC-025 官方证据四级分级，搜索摘要非原文核验（审计修复 P2-03）
+- 状态：ACCEPTED
+- 决策：证据分 OFFICIAL_PRIMARY_SOURCE_VERIFIED / OFFICIAL_REFERENCE_INDEXED / SEARCH_RESULT_ONLY / NOT_VERIFIED；搜索引擎摘要统一降为 SEARCH_RESULT_ONLY，不作官方原文核验证据；文档存在 ≠ 应用已获权限。
+- 理由：ChatGPT 审计指出搜索引擎摘要不应冒充官方原文核验。本环境官方直连不可用，PRIMARY 为 0 项。
+- 影响：OFFICIAL_API_EVIDENCE.md、08 平台能力矩阵。
+
+### ADR-SOC-026 内部工作日志不进入公开仓库（审计修复 P2-04）
+- 状态：ACCEPTED
+- 决策：`.workbuddy/memory/` 加入 .gitignore 并从远程分支删除已上传日志；建立密钥/凭证/日志的忽略规则；历史残留风险在审计报告如实披露。
+- 理由：工作日志含本地路径与内部执行细节，不应公开；最小披露原则。
+- 影响：.gitignore、远程分支文件删除、审计报告风险披露。
+
 ---
 
 ## 决策变更流程

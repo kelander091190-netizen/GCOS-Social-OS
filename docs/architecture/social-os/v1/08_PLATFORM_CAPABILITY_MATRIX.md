@@ -6,7 +6,10 @@
 | 阶段 | SOC-0.1 |
 | 核验日期 | 2026-12-14 |
 | 状态 | PROPOSED — 官方文档层核验；应用权限/审核状态 UNKNOWN |
-| 证据来源 | `evidence/platform-docs/OFFICIAL_API_EVIDENCE.md`（A/B/C 分级） |
+| 证据来源 | `evidence/platform-docs/OFFICIAL_API_EVIDENCE.md`（四级分级，见下） |
+| 修订 | 2026-12-14 SOC-0.1 审计修复 P2-03：旧 A/B/C 分级改为四级 |
+
+> **证据分级更新（P2-03）**：原 A/B/C 分级已重构为 `OFFICIAL_PRIMARY_SOURCE_VERIFIED` / `OFFICIAL_REFERENCE_INDEXED` / `SEARCH_RESULT_ONLY` / `NOT_VERIFIED`。搜索引擎摘要（含官方域名摘要）统一为 `SEARCH_RESULT_ONLY`，**不得作为官方原文核验证据**。本环境官方页面直连不可用，当前 `OFFICIAL_PRIMARY_SOURCE_VERIFIED` 为 0 项。下文中出现的"证据等级 A/B/C"为旧标记，对应读作：A→`SEARCH_RESULT_ONLY`，B→`OFFICIAL_REFERENCE_INDEXED`，C→`SEARCH_RESULT_ONLY`（禁用于实现）。所有平台 Runtime 状态保守标记，文档存在 ≠ 应用已获权限。
 
 ---
 

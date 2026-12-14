@@ -268,6 +268,7 @@ BullMQ（或等价可靠队列，基于 Redis）。Core 有 BullMQ 与 Outbox �
 - 通过认证后的 Core Integration Adapter 获取用户/租户上下文。
 - 后端经受控服务间认证访问 Core API（M2M 待契约，见 09/16）。
 - 不依赖跨域 Cookie 直传身份；不信客户端请求头租户；不直读 Core 私有表。
+- **身份能力边界（与 09 §1.1 一致）**：`gcos_session` 仅为输入参考，Social 无现成验证能力；Core 无已确认 M2M/Token 验证 API；禁止解码/伪造/假定 Session 为 JWT；开发期使用带测试标记的 `MockIdentityAdapter`，真实集成须正式 Core 契约确认。
 
 ### 14.3 Core 集成五项风险（Master Architecture 22.1，进入 16 Gap）
 

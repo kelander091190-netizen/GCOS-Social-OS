@@ -95,8 +95,8 @@
 - 严重程度：MEDIUM
 - 状态：OPEN
 - 影响模块：契约细化
-- 证据：`evidence/core-baseline/` 为空；本次引用 Master Architecture 转述结论
-- 解决方案：将《GCOS Core 技术基线报告》原件归档到 `evidence/core-baseline/`。
+- 证据：`evidence/core-baseline/` 为空；本次引用 Master Architecture 转述结论。证据状态矩阵见 `docs/01-baseline/CORE_BASELINE_EVIDENCE_MATRIX.md`：当前 VERIFIED 0 项，C-01~C-10 全部 `PARTIALLY_VERIFIED`。
+- 解决方案：将《GCOS Core 技术基线报告》原件归档到 `evidence/core-baseline/`，再逐项升级证据矩阵状态。
 - 前置条件：需求方提供原件。
 - 负责人：TBD（需求方）
 - 关闭标准：原件归档并核对本文引用结论一致。
@@ -266,4 +266,10 @@
 | MEDIUM | 5 |
 | 设计未决 | 9 |
 
-**SOC-1 准入**：CRITICAL 项不阻断 SOC-1 基础平台开发（可用 Mock/Adapter 隔离），但阻断任何真实 Core 集成与真实平台操作。SOC-1 启动由产品负责人在独立审计后决定。
+**SOC-1 准入（与 `17_SOC1_IMPLEMENTATION_TASKBOOK.md` §13 统一）**：`SOC-1_STATUS: NOT_AUTHORIZED`。能力按三类闸门划分：
+
+- **A 类（可独立开发，Mock-only）**：领域模型、Workspace/Creator、内容、AI/媒体 Adapter、发布状态机、互动、Analytics、Growth Page 适配层、CRM、Growth Intelligence、队列基础设施——授权后可在独立工作区用明确标记的 Mock 推进。
+- **B 类（等待 Core 契约，仅 Mock Adapter）**：Core Session 验证、Tenant/Merchant 映射、动态 RBAC、Core 商品/订单/支付/退款引用、订阅计费、W1/W3 契约——未验证前不得宣称真实集成。
+- **C 类（等待外部审核，闸门保持）**：真实账号授权、真实发布、真实评论/私信、真实广告、真实平台数据、真实 Provider/媒体服务——不得以 Mock 冒充生产能力。
+
+**统一规则**：A 类与 B 类接口定义可在授权后独立推进；真实 Core 集成（B 类实现）与 C 类能力受各自 Gate 限制。本分类不授予 SOC-1 启动权限，启动由产品负责人在独立审计后决定。
