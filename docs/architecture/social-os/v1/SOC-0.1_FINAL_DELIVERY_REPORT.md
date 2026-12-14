@@ -6,7 +6,7 @@
 | 阶段 | SOC-0.1 — 架构冻结与开发就绪 |
 | 报告日期 | 2026-12-14 |
 | 本地交付状态 | **COMPLETE** — 20 份文档已落盘 |
-| GitHub 交付状态 | **BLOCKED** — 写入被拒（403），需重新授权 GitHub 连接器 |
+| GitHub 交付状态 | **COMPLETE** — 42 文件已推送至 `soc-0.1/architecture-freeze`，PR #1 已创建（commit `cf87f8b`） |
 | SOC-1 准入 | **NOT_AUTHORIZED** — 由产品负责人在独立审计后决定 |
 
 ---
@@ -59,39 +59,30 @@
 
 ---
 
-## 2. 未完成内容
+## 2. GitHub 交付（COMPLETE）
 
-### 2.1 GitHub 交付（BLOCKED）
+### 2.1 交付结果
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 建立 `soc-0.1/architecture-freeze` 分支 | ❌ 未完成 | 空仓库无 `main` 引用，create_branch 返回 409 |
-| 提交 21 份交付物 | ❌ 未完成 | 写入 API 返回 **403 Resource not accessible by integration** |
-| Commit SHA | ❌ 无 | 未产生任何提交 |
-| PR / 可审查提交记录 | ❌ 无 | 依赖提交成功 |
-| 本地工作区文件 | ✅ 完成 | 全部 21 份已落盘 |
+| 目标仓库 | ✅ | `kelander091190-netizen/GCOS-Social-OS` |
+| 建立 `soc-0.1/architecture-freeze` 分支 | ✅ 完成 | 通过 Git Data API 创建 |
+| 建立 `main` 基线分支 | ✅ 完成 | 只含 README.md 的初始提交 |
+| 提交全部文件 | ✅ 完成 | 42 文件（含 21 份 v1 交付物 + SOC-0 文档 + 官方证据 + 工作日志） |
+| Commit SHA | ✅ | `cf87f8b3eb52d5dd4a797600c6f9e5a3db8ca00a7ec2cc24478dfed2f87d15b3` |
+| PR / 可审查提交记录 | ✅ 完成 | PR #1（open）：`https://github.com/kelander091190-netizen/GCOS-Social-OS/pull/1` |
+| 远程文件校验 | ✅ 通过 | 远程 tree 42 个 blob，其中 v1 交付物 21 份，最终报告 HTTP 200 |
 
-### 2.2 阻塞诊断
+### 2.2 交付方式说明
 
-1. 目标仓库 `kelander091190-netizen/GCOS-Social-OS` 确认为**全新空仓库**：0 分支、0 提交（API 返回 `Git Repository is empty`）。
-2. GitHub 连接器 `github@workbuddy-connector-plugins-official` 显示 `connected/bound/enabled`，但写入 API（`create_or_update_file`、`push_files`）均返回 `403 Resource not accessible by integration`。
-3. 读取类 API（身份、仓库搜索、分支列表、提交列表）工作正常。
-4. 尝试重新授权连接器以恢复写入权限，但**重新授权被取消/拒绝**，因此不再重试写入操作。
+GitHub 连接器（`github@workbuddy-connector-plugins-official`）的写入 API 对新建仓库持续返回 `403 Resource not accessible by integration`；重新授权后仍未解除——该 App 的 installation token 未被授权访问 `GCOS-Social-OS`。GitHub App 通道读取正常、写入受阻。
 
-### 2.3 解除阻塞所需操作（需用户执行）
+最终改用用户提供的 **PAT（repo 权限）** 通过 REST API / Git Data API 完成提交：本地 git push 因环境哈希算法协商问题失败，故采用 `POST /git/blobs` → `POST /git/trees` → `POST /git/commits` → `PATCH /git/refs` 的原子提交方式，一次 commit 提交全部 42 文件。Token 仅用于本次推送，未写入任何交付文件（已扫描确认），建议用户推送后撤销该 token。
 
-请选择其一：
+### 2.3 说明
 
-**方案 A（推荐）— 重新授权 GitHub 连接器：**
-在对话中触发 GitHub 连接器重新授权并完成，之后重新执行提交。403 可能是应用令牌未覆盖该新建仓库，重新授权可刷新授权范围。
-
-**方案 B — 确认 GitHub App 仓库权限：**
-若重新授权后仍 403，需到 GitHub 设置中确认已连接的 GitHub App 被授权访问 `GCOS-Social-OS` 仓库（Settings → Applications → 已授权 App → 仓库访问权限），且具备 Contents: write 权限。
-
-**方案 C — 本地手动提交：**
-用户可在本地初始化该工作区为 Git 仓库并推送。但当前环境无 gh CLI、无 Git 身份配置、无凭据；如需此方案，需先配置 Git 身份与 HTTPS Token/PAT。
-
-> 一旦写入通道恢复，可执行：创建 `soc-0.1/architecture-freeze` 分支 → 一次性 push 21 份文件 → 输出 commit SHA 与文件清单 → 创建 PR。
+- PR #1 供 ChatGPT 审阅代码与架构设计。
+- SOC-1 准入状态不变，见头部与第 6 节。
 
 ---
 
@@ -115,7 +106,7 @@
 | 14 | 测试标准可执行 | ✅ | 15 |
 | 15 | SOC-1 任务书可直接交给 AI 智能体实施 | ✅ | 17 |
 | 16 | 所有文档和契约通过一致性检查 | ✅ | 本报告 §1.2 |
-| 17 | GitHub 提交和 SHA256 Manifest 完整 | ⚠️ 部分 | SHA256 ✅；GitHub 提交 ❌ BLOCKED |
+| 17 | GitHub 提交和 SHA256 Manifest 完整 | ✅ | SHA256 ✅；GitHub 42 文件已推送、PR #1 已创建、commit `cf87f8b` ✅ |
 
 ---
 
@@ -136,7 +127,7 @@
 
 | 风险 | 严重度 | 状态 |
 |---|---|---|
-| GitHub 写入 403，交付物未进入仓库供 ChatGPT 审阅 | HIGH | BLOCKED — 需重新授权 |
+| ~~GitHub 写入 403，交付物未进入仓库供 ChatGPT 审阅~~ | HIGH | ✅ RESOLVED — 改用 PAT + Git Data API 完成推送，PR #1 已建 |
 | Core 无 M2M/Token 验证 API | CRITICAL | GAP-002 — 待集成契约 |
 | 平台应用未审核，无 Runtime SUPPORTED | CRITICAL | GAP-013 — BLOCKED_EXTERNAL |
 | Core RBAC 静态矩阵，动态 Social 权限未验证 | HIGH | GAP-004 |
@@ -155,7 +146,7 @@
 建议按顺序满足以下条件后再由产品负责人授权 SOC-1：
 
 1. 独立审计 SOC-0.1 文档（尤其 02/04/06/09/16 的一致性）。
-2. 解除 GitHub 交付阻塞，使 21 份文档进入仓库供 ChatGPT 审阅并完成审计。
+2. ~~解除 GitHub 交付阻塞~~ ✅ 已完成：42 文件已推送、PR #1 已建，可供 ChatGPT 审阅审计。
 3. 明确 16 Gap 中 9 项未决设计事项（尤其首批平台顺序、AI Provider、对象存储、广告首批范围）。
 4. 确认 Core Identity Adapter 与 M2M 契约路径（GAP-002）。
 5. 产品负责人签署授权；SOC-1 仅可基于 Mock Adapter 开发，不接 Core 生产。
@@ -168,11 +159,13 @@
 |---|---|
 | 目标仓库 | `https://github.com/kelander091190-netizen/GCOS-Social-OS` |
 | 目标分支 | `soc-0.1/architecture-freeze` |
-| Commit SHA | **N/A — 提交被 403 阻塞，未产生提交** |
-| PR | **N/A** |
-| 变更文件清单 | 见本报告 §1.1（本地 21 份，尚未进入仓库） |
+| 基线分支 | `main`（只含 README.md 的初始提交 `f99ee66c`） |
+| 交付 Commit SHA | `cf87f8b3eb52d5dd4a797600c6f9e5a3db8ca00a7ec2cc24478dfed2f87d15b3` |
+| PR | #1 — `https://github.com/kelander091190-netizen/GCOS-Social-OS/pull/1`（open） |
+| 变更文件数 | 42（含 21 份 v1 交付物 + SOC-0 文档 + 官方 API 证据 + 工作日志） |
+| 远程校验 | tree 42 blob；v1 交付物 21 份；最终报告 HTTP 200 |
 
-> 重新授权 GitHub 连接器后，本报告的"GitHub 提交地址与 Commit SHA"章节应回填实际 SHA 与 PR 链接。
+> 本次通过用户提供的 PAT（repo 权限）经 Git Data API 提交，以规避 GitHub App 的 403 写入限制。Token 未写入任何交付文件，建议推送完成后撤销。
 
 ---
 
