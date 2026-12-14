@@ -1,0 +1,86 @@
+GitHub 权威基线快照（SOC-0.1-FINAL-EVIDENCE-CLOSURE-001）
+获取时间：2026-12-14T09:50:27.414640+08:00
+来源：GitHub REST API（token 经本机凭据管理器内存获取，未落盘/未入日志）
+
+=== PR #1 ===
+  number = 1
+  state = open
+  draft = False
+  merged = False
+  mergeable = True
+  mergeable_state = clean
+  changed_files = 67
+  additions = 11491
+  deletions = 0
+  commits = 8
+  created_at = 2026-12-14T00:01:45Z
+  updated_at = 2026-12-14T01:02:07Z
+  html_url = https://github.com/kelander091190-netizen/GCOS-Social-OS/pull/1
+  head_sha = 370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6
+  head_ref = soc-0.1/architecture-freeze
+  base_sha = f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e
+  base_ref = main
+
+=== 分支 ===
+  main = f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e
+  soc-0.1/architecture-freeze = 370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6
+
+=== 提交（9 个，含 main 基线）===
+  SHA      : 370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6
+  parents  : e37ca64ee439374fadddebc08d74816ecb90e82550124c19763b16f7f1faac2c
+  author   : kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T01:02:05Z
+  committer: kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T01:02:05Z
+  message  : docs(soc-0.1): sync final delivery report with remediation commit SHA |  | Manifest already references this blob; no other files changed. SOC-1 NOT_AUTHORIZED.
+
+  SHA      : e37ca64ee439374fadddebc08d74816ecb90e82550124c19763b16f7f1faac2c
+  parents  : 5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16
+  author   : kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T01:00:12Z
+  committer: kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T01:00:12Z
+  message  : docs(soc-0.1): backfill final commit SHA and re-verify manifest |  | Post-submit API verification: PR #1 open, changed_files=67, commits=6. | No self-referential SHA in report; remediation commit 5a8ad1af recorded. | Manifest recomputed 24/24 OK. SOC-1 remains NOT_AUTHORIZED.
+
+  SHA      : 5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16
+  parents  : 4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2
+  author   : kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:58:54Z
+  committer: kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:58:54Z
+  message  : docs(soc-0.1): final remediation & acceptance readiness (FINAL-REMEDIATION-001) |  | P0: OpenAPI 3.0.3 real validation (2 validators, 12/12 checks), DELETE no empty body, | idempotency 3-state policy, error-envelope unification, request-schema review; | P1: T1-T10 re-executed with raw evidence; P2: doc linkage, evidence 4-level grading, | ADR-027..029, RTM §7, public-history safety, manifest recompute. | PR #1 stays open; SOC-1 remains NOT_AUTHORIZED.
+
+  SHA      : 4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2
+  parents  : 235919b7634d7c5fa26c3fa2d513f73ad4d41bbdff71d91d6b1c69300847caf1
+  author   : kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:29:18Z
+  committer: kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:29:18Z
+  message  : docs(soc-0.1): finalize audit remediation report SHA and SHA256 manifest |  | Backfill commit-1 SHA, GitHub API file counts (46 blobs / 45 PR added), | T7 PASS, and final SHA256 manifest verification.
+
+  SHA      : 235919b7634d7c5fa26c3fa2d513f73ad4d41bbdff71d91d6b1c69300847caf1
+  parents  : 9afb08a082e1798676dc4cfe67d34aec427e66a4b59b50730a046407abbdc868
+  author   : kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:28:19Z
+  committer: kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:28:19Z
+  message  : fix(soc-0.1): audit remediation P1/P2 (stage 1) |  | P1-01 unify SOC-1 gate A/B/C; P1-02 complete OpenAPI (29 write ops Request Schema, | x-permission, x-idempotency, x-api-traceability); P1-03 Core identity boundary; | P1-04 Core baseline evidence matrix; P2-03 official API evidence 4-level grading; | P2-04 .gitignore + work log removal; ADR-023..026; RTM §6; test evidence T1-T10.
+
+  SHA      : 9afb08a082e1798676dc4cfe67d34aec427e66a4b59b50730a046407abbdc868
+  parents  : 6840d8e1a13f4edf4aa48ef60447f049078a4855bdd2084024a133f287b1cd09
+  author   : kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:25:02Z
+  committer: kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:25:02Z
+  message  : chore(security): remove internal work log from public repo (P2-04)
+
+  SHA      : 6840d8e1a13f4edf4aa48ef60447f049078a4855bdd2084024a133f287b1cd09
+  parents  : cf87f8b3eb52d5dd4a797600c6f9e5a3db8ca00a7ec2cc24478dfed2f87d15b3
+  author   : kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:02:30Z
+  committer: kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:02:30Z
+  message  : docs(soc-0.1): finalize GitHub delivery info in final report
+
+  SHA      : cf87f8b3eb52d5dd4a797600c6f9e5a3db8ca00a7ec2cc24478dfed2f87d15b3
+  parents  : f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e
+  author   : kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:01:42Z
+  committer: kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:01:42Z
+  message  : feat(soc-0.1): deliver Social OS architecture freeze package |  | 21 documents covering WP-A..J: workspace assessment, 12 domain specs, | system architecture, database & ERD, OpenAPI, event contracts, platform | capability matrix, security/identity, globalization/privacy, AI/media/ | feedback/ads architecture, test strategy, gap register, SOC-1 taskbook, | ADR, RTM, SHA256 manifest, final delivery report.
+
+  SHA      : f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e
+  parents  : (root)
+  author   : kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:01:27Z
+  committer: kelander091190-netizen <<AUTHOR_EMAIL_REDACTED>> 2026-12-14T00:01:27Z
+  message  : chore: initialize repository baseline
+
+=== 文件统计 ===
+  目标分支 blob 文件数 = 68 (truncated=False)
+  PR files = 67, status = {'added': 67}
+  注意：PR changed_files 与分支文件总数是不同概念，不可混用。

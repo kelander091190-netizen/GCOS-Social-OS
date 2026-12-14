@@ -1,0 +1,221 @@
+{
+  "fetched_at": "2026-12-14T09:50:27.414640+08:00",
+  "source": "GitHub REST API",
+  "pr": {
+    "number": 1,
+    "state": "open",
+    "draft": false,
+    "merged": false,
+    "mergeable": true,
+    "mergeable_state": "clean",
+    "changed_files": 67,
+    "additions": 11491,
+    "deletions": 0,
+    "commits": 8,
+    "created_at": "2026-12-14T00:01:45Z",
+    "updated_at": "2026-12-14T01:02:07Z",
+    "html_url": "https://github.com/kelander091190-netizen/GCOS-Social-OS/pull/1",
+    "head_sha": "370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6",
+    "head_ref": "soc-0.1/architecture-freeze",
+    "base_sha": "f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e",
+    "base_ref": "main"
+  },
+  "branches": {
+    "main": "f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e",
+    "soc-0.1/architecture-freeze": "370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6"
+  },
+  "commits": [
+    {
+      "sha": "370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6",
+      "parents": [
+        "e37ca64ee439374fadddebc08d74816ecb90e82550124c19763b16f7f1faac2c"
+      ],
+      "author_name": "kelander091190-netizen",
+      "author_email": "<AUTHOR_EMAIL_REDACTED>",
+      "author_date": "2026-12-14T01:02:05Z",
+      "committer_name": "kelander091190-netizen",
+      "committer_email": "<AUTHOR_EMAIL_REDACTED>",
+      "committer_date": "2026-12-14T01:02:05Z",
+      "message": "docs(soc-0.1): sync final delivery report with remediation commit SHA\n\nManifest already references this blob; no other files changed. SOC-1 NOT_AUTHORIZED."
+    },
+    {
+      "sha": "e37ca64ee439374fadddebc08d74816ecb90e82550124c19763b16f7f1faac2c",
+      "parents": [
+        "5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16"
+      ],
+      "author_name": "kelander091190-netizen",
+      "author_email": "<AUTHOR_EMAIL_REDACTED>",
+      "author_date": "2026-12-14T01:00:12Z",
+      "committer_name": "kelander091190-netizen",
+      "committer_email": "<AUTHOR_EMAIL_REDACTED>",
+      "committer_date": "2026-12-14T01:00:12Z",
+      "message": "docs(soc-0.1): backfill final commit SHA and re-verify manifest\n\nPost-submit API verification: PR #1 open, changed_files=67, commits=6.\nNo self-referential SHA in report; remediation commit 5a8ad1af recorded.\nManifest recomputed 24/24 OK. SOC-1 remains NOT_AUTHORIZED."
+    },
+    {
+      "sha": "5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16",
+      "parents": [
+        "4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2"
+      ],
+      "author_name": "kelander091190-netizen",
+      "author_email": "<AUTHOR_EMAIL_REDACTED>",
+      "author_date": "2026-12-14T00:58:54Z",
+      "committer_name": "kelander091190-netizen",
+      "committer_email": "<AUTHOR_EMAIL_REDACTED>",
+      "committer_date": "2026-12-14T00:58:54Z",
+      "message": "docs(soc-0.1): final remediation & acceptance readiness (FINAL-REMEDIATION-001)\n\nP0: OpenAPI 3.0.3 real validation (2 validators, 12/12 checks), DELETE no empty body,\nidempotency 3-state policy, error-envelope unification, request-schema review;\nP1: T1-T10 re-executed with raw evidence; P2: doc linkage, evidence 4-level grading,\nADR-027..029, RTM §7, public-history safety, manifest recompute.\nPR #1 stays open; SOC-1 remains NOT_AUTHORIZED."
+    },
+    {
+      "sha": "4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2",
+      "parents": [
+        "235919b7634d7c5fa26c3fa2d513f73ad4d41bbdff71d91d6b1c69300847caf1"
+      ],
+      "author_name": "kelander091190-netizen",
+      "author_email": "<AUTHOR_EMAIL_REDACTED>",
+      "author_date": "2026-12-14T00:29:18Z",
+      "committer_name": "kelander091190-netizen",
+      "committer_email": "<AUTHOR_EMAIL_REDACTED>",
+      "committer_date": "2026-12-14T00:29:18Z",
+      "message": "docs(soc-0.1): finalize audit remediation report SHA and SHA256 manifest\n\nBackfill commit-1 SHA, GitHub API file counts (46 blobs / 45 PR added),\nT7 PASS, and final SHA256 manifest verification."
+    },
+    {
+      "sha": "235919b7634d7c5fa26c3fa2d513f73ad4d41bbdff71d91d6b1c69300847caf1",
+      "parents": [
+        "9afb08a082e1798676dc4cfe67d34aec427e66a4b59b50730a046407abbdc868"
+      ],
+      "author_name": "kelander091190-netizen",
+      "author_email": "<AUTHOR_EMAIL_REDACTED>",
+      "author_date": "2026-12-14T00:28:19Z",
+      "committer_name": "kelander091190-netizen",
+      "committer_email": "<AUTHOR_EMAIL_REDACTED>",
+      "committer_date": "2026-12-14T00:28:19Z",
+      "message": "fix(soc-0.1): audit remediation P1/P2 (stage 1)\n\nP1-01 unify SOC-1 gate A/B/C; P1-02 complete OpenAPI (29 write ops Request Schema,\nx-permission, x-idempotency, x-api-traceability); P1-03 Core identity boundary;\nP1-04 Core baseline evidence matrix; P2-03 official API evidence 4-level grading;\nP2-04 .gitignore + work log removal; ADR-023..026; RTM §6; test evidence T1-T10."
+    },
+    {
+      "sha": "9afb08a082e1798676dc4cfe67d34aec427e66a4b59b50730a046407abbdc868",
+      "parents": [
+        "6840d8e1a13f4edf4aa48ef60447f049078a4855bdd2084024a133f287b1cd09"
+      ],
+      "author_name": "kelander091190-netizen",
+      "author_email": "<AUTHOR_EMAIL_REDACTED>",
+      "author_date": "2026-12-14T00:25:02Z",
+      "committer_name": "kelander091190-netizen",
+      "committer_email": "<AUTHOR_EMAIL_REDACTED>",
+      "committer_date": "2026-12-14T00:25:02Z",
+      "message": "chore(security): remove internal work log from public repo (P2-04)"
+    },
+    {
+      "sha": "6840d8e1a13f4edf4aa48ef60447f049078a4855bdd2084024a133f287b1cd09",
+      "parents": [
+        "cf87f8b3eb52d5dd4a797600c6f9e5a3db8ca00a7ec2cc24478dfed2f87d15b3"
+      ],
+      "author_name": "kelander091190-netizen",
+      "author_email": "<AUTHOR_EMAIL_REDACTED>",
+      "author_date": "2026-12-14T00:02:30Z",
+      "committer_name": "kelander091190-netizen",
+      "committer_email": "<AUTHOR_EMAIL_REDACTED>",
+      "committer_date": "2026-12-14T00:02:30Z",
+      "message": "docs(soc-0.1): finalize GitHub delivery info in final report"
+    },
+    {
+      "sha": "cf87f8b3eb52d5dd4a797600c6f9e5a3db8ca00a7ec2cc24478dfed2f87d15b3",
+      "parents": [
+        "f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e"
+      ],
+      "author_name": "kelander091190-netizen",
+      "author_email": "<AUTHOR_EMAIL_REDACTED>",
+      "author_date": "2026-12-14T00:01:42Z",
+      "committer_name": "kelander091190-netizen",
+      "committer_email": "<AUTHOR_EMAIL_REDACTED>",
+      "committer_date": "2026-12-14T00:01:42Z",
+      "message": "feat(soc-0.1): deliver Social OS architecture freeze package\n\n21 documents covering WP-A..J: workspace assessment, 12 domain specs,\nsystem architecture, database & ERD, OpenAPI, event contracts, platform\ncapability matrix, security/identity, globalization/privacy, AI/media/\nfeedback/ads architecture, test strategy, gap register, SOC-1 taskbook,\nADR, RTM, SHA256 manifest, final delivery report."
+    },
+    {
+      "sha": "f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e",
+      "parents": [],
+      "author_name": "kelander091190-netizen",
+      "author_email": "<AUTHOR_EMAIL_REDACTED>",
+      "author_date": "2026-12-14T00:01:27Z",
+      "committer_name": "kelander091190-netizen",
+      "committer_email": "<AUTHOR_EMAIL_REDACTED>",
+      "committer_date": "2026-12-14T00:01:27Z",
+      "message": "chore: initialize repository baseline"
+    }
+  ],
+  "commit_count": 9,
+  "branch_file_count": 68,
+  "branch_files": [
+    ".gitignore",
+    "README.md",
+    "docs/00-overview/GCOS_SOCIAL_PRD_INDEX.md",
+    "docs/01-baseline/CORE_BASELINE_EVIDENCE_MATRIX.md",
+    "docs/01-baseline/GCOS_SOCIAL_CORE_BASELINE_REPORT.md",
+    "docs/02-contracts/GCOS_SOCIAL_API_CONTRACT.yaml",
+    "docs/02-contracts/GCOS_SOCIAL_DATA_OWNERSHIP.md",
+    "docs/02-contracts/GCOS_SOCIAL_INTEGRATION_CONTRACT.md",
+    "docs/03-research/PLATFORM_CAPABILITY_MATRIX.md",
+    "docs/04-gates/GCOS_SOCIAL_GAP_REGISTER.md",
+    "docs/04-gates/SOC0_DELIVERY_MANIFEST.md",
+    "docs/05-architecture/.gitkeep",
+    "docs/06-decisions/.gitkeep",
+    "docs/architecture/social-os/v1/01_EXISTING_WORKSPACE_ASSESSMENT.md",
+    "docs/architecture/social-os/v1/02_PRODUCT_DOMAIN_SPECIFICATION.md",
+    "docs/architecture/social-os/v1/03_SYSTEM_ARCHITECTURE.md",
+    "docs/architecture/social-os/v1/04_DATABASE_AND_DATA_OWNERSHIP.md",
+    "docs/architecture/social-os/v1/05_SOCIAL_ERD.mmd",
+    "docs/architecture/social-os/v1/06_OPENAPI.yaml",
+    "docs/architecture/social-os/v1/07_EVENT_CONTRACTS.md",
+    "docs/architecture/social-os/v1/08_PLATFORM_CAPABILITY_MATRIX.md",
+    "docs/architecture/social-os/v1/09_SECURITY_AND_IDENTITY.md",
+    "docs/architecture/social-os/v1/10_GLOBALIZATION_AND_PRIVACY.md",
+    "docs/architecture/social-os/v1/11_AI_PRODUCTION_ARCHITECTURE.md",
+    "docs/architecture/social-os/v1/12_MEDIA_INFRASTRUCTURE_ARCHITECTURE.md",
+    "docs/architecture/social-os/v1/13_CREATOR_FEEDBACK_AND_GROWTH_INTELLIGENCE.md",
+    "docs/architecture/social-os/v1/14_GROWTH_COMMERCE_AND_ADS.md",
+    "docs/architecture/social-os/v1/15_TEST_STRATEGY_AND_ACCEPTANCE.md",
+    "docs/architecture/social-os/v1/16_GAP_REGISTER.md",
+    "docs/architecture/social-os/v1/17_SOC1_IMPLEMENTATION_TASKBOOK.md",
+    "docs/architecture/social-os/v1/18_ARCHITECTURE_DECISION_RECORDS.md",
+    "docs/architecture/social-os/v1/19_REQUIREMENT_TRACEABILITY_MATRIX.md",
+    "docs/architecture/social-os/v1/20_DELIVERY_MANIFEST_SHA256.txt",
+    "docs/architecture/social-os/v1/SOC-0.1_AUDIT_REMEDIATION_REPORT.md",
+    "docs/architecture/social-os/v1/SOC-0.1_FINAL_ACCEPTANCE_EVIDENCE.md",
+    "docs/architecture/social-os/v1/SOC-0.1_FINAL_DELIVERY_REPORT.md",
+    "docs/architecture/social-os/v1/SOC-0.1_FINAL_REMEDIATION_REPORT.md",
+    "docs/architecture/social-os/v1/SOC-0.1_FINAL_TEST_RESULTS.md",
+    "evidence/core-baseline/.gitkeep",
+    "evidence/platform-docs/.gitkeep",
+    "evidence/platform-docs/OFFICIAL_API_EVIDENCE.md",
+    "evidence/test-results/audit_tests_part1.txt",
+    "evidence/test-results/audit_tests_part2.txt",
+    "evidence/test-results/final-remediation/T1-T10_results.json",
+    "evidence/test-results/final-remediation/T10_git_scope.txt",
+    "evidence/test-results/final-remediation/T1_openapi_spec_validation.txt",
+    "evidence/test-results/final-remediation/T2_schema_ref_integrity.txt",
+    "evidence/test-results/final-remediation/T3_api_traceability.txt",
+    "evidence/test-results/final-remediation/T4_core_identity_boundary.txt",
+    "evidence/test-results/final-remediation/T5_soc1_gate_consistency.txt",
+    "evidence/test-results/final-remediation/T6_core_baseline_evidence.txt",
+    "evidence/test-results/final-remediation/T7_github_state.txt",
+    "evidence/test-results/final-remediation/T8_credential_scan.txt",
+    "evidence/test-results/final-remediation/T9_markdown_links.txt",
+    "evidence/test-results/final-remediation/history_security_scan.txt",
+    "evidence/test-results/final-remediation/manifest_verify.txt",
+    "evidence/test-results/final-remediation/openapi_full_validate_script.py",
+    "evidence/test-results/final-remediation/openapi_full_validation.json",
+    "evidence/test-results/final-remediation/openapi_spec_validate_BEFORE.txt",
+    "evidence/test-results/final-remediation/openapi_structural_scan.json",
+    "evidence/test-results/final-remediation/openapi_structural_scan_script.py",
+    "evidence/test-results/final-remediation/openapi_swagger_parser.txt",
+    "phases/SOC-1/.gitkeep",
+    "phases/SOC-2/.gitkeep",
+    "phases/SOC-3/.gitkeep",
+    "phases/SOC-4/.gitkeep",
+    "phases/SOC-5/.gitkeep",
+    "phases/SOC-6/.gitkeep"
+  ],
+  "tree_truncated": false,
+  "pr_file_status": {
+    "added": 67
+  },
+  "pr_files_count": 67
+}

@@ -1,0 +1,86 @@
+$ python full_validate.py <OPENAPI>
+[exit=0]
+{
+ "summary": {
+  "total": 12,
+  "passed": 12,
+  "failed": 0
+ },
+ "checks": [
+  {
+   "check": "V1",
+   "name": "YAML 语法解析",
+   "result": "PASS",
+   "detail": "PyYAML safe_load OK"
+  },
+  {
+   "check": "V2",
+   "name": "OpenAPI 3.0.3 规范验证",
+   "result": "PASS",
+   "detail": "openapi-spec-validator 0.7.1 validate() OK; version=3.0.3"
+  },
+  {
+   "check": "V3",
+   "name": "所有 $ref 解析",
+   "result": "PASS",
+   "detail": "total_refs=389 unresolved=0 []"
+  },
+  {
+   "check": "V4",
+   "name": "重复路径/operationId",
+   "result": "PASS",
+   "detail": "paths=41 operations=49 dup_operationId=[]"
+  },
+  {
+   "check": "V5",
+   "name": "Request Schema 引用",
+   "result": "PASS",
+   "detail": "write_ops_with_rb=28 bad=[]"
+  },
+  {
+   "check": "V6",
+   "name": "Response Schema 引用",
+   "result": "PASS",
+   "detail": "bad=[]"
+  },
+  {
+   "check": "V7",
+   "name": "Path 参数定义",
+   "result": "PASS",
+   "detail": "missing=[]"
+  },
+  {
+   "check": "V8",
+   "name": "HTTP 方法合法性",
+   "result": "PASS",
+   "detail": "illegal=[]"
+  },
+  {
+   "check": "V9",
+   "name": "Security Scheme",
+   "result": "PASS",
+   "detail": "schemes=['coreSessionCookie'] global_security=[{'coreSessionCookie': []}]"
+  },
+  {
+   "check": "V10",
+   "name": "幂等规则一致性",
+   "result": "PASS",
+   "detail": "bad=[]"
+  },
+  {
+   "check": "V11",
+   "name": "写操作权限标记",
+   "result": "PASS",
+   "detail": "write_ops=29 missing=[]"
+  },
+  {
+   "check": "V12",
+   "name": "API Traceability 一致性",
+   "result": "PASS",
+   "detail": "domains=12 actual_ops=49 defined_entries=49 uncovered=0 dup=0 []"
+  }
+ ]
+}
+
+$ node validate.js <OPENAPI>
+SWAGGER_PARSER_VALIDATE=PASS version=3.0.3 paths=41

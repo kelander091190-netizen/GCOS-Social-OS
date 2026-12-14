@@ -1,0 +1,491 @@
+# GCOS Social — API 契约草案
+#
+# 文档编号: GCOS-SOCIAL-API-CONTRACT-001
+# 版本: Draft 0.1 — 未冻结
+# 重要: 本文件中的所有路径、认证方式、字段名均为 Social 侧建议结构，
+#       不是对 GCOS Core 当前接口的断言。实际定义必须在 Core 基线核验后冻结。
+#       冻结前禁止用于生产实现。
+
+openapi: 3.0.3
+
+info:
+  title: GCOS Social API (DRAFT — NOT FROZEN)
+  version: 0.1.0-draft
+  description: |
+    GCOS Social 对外 API 契约草案。
+
+    约束：
+    1. 所有 x-core-dependency 为 UNKNOWN 的字段，必须由 GCOS Core 真实基线确认后填写。
+    2. tenant_id / merchant_id / user_id 不得来自请求体或查询参数，必须由可信身份上下文提供。
+    3. 所有错误响应不得包含堆栈、内部路径或敏感数据。
+    4. 平台不支持的能力必须返回明确状态，禁止返回假成功。
+  contact:
+    name: GCOS Social SOC-0
+  x-contract-status: AWAITING_CORE_BASELINE
+  x-freeze-condition: "Core BL-01 ~ BL-09 VERIFIED + contract tests CT-01 ~ CT-10 passed"
+  x-prd-reference: "GCOS-SOCIAL-PRD-001 第 16 部分"
+
+servers:
+  - url: /api/v1/social
+    description: |
+      建议的基础路径。实际基础路径、主机与网关路由方式由 Core 基线决定。
+    x-core-dependency: UNKNOWN
+
+# ---------------------------------------------------------------------------
+# 认证：此处为占位定义，不得解释为 Core 的真实认证方案
+# ---------------------------------------------------------------------------
+security:
+  - gcosCoreIdentity: []
+
+components:
+  responses:
+    PermissionDenied:
+      description: |
+        权限不足。必须区分：未登录 / 身份过期 / 租户不匹配 / 角色无权 / 资源不属于当前商户。
+        具体错误码取自 Core 统一错误码表（AWAITING_CORE_BASELINE）。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    ConnectionError:
+      description: 平台连接异常或数据同步失败；可返回最后一次成功快照并标注 Stale
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    StaleData:
+      description: 数据为历史快照，非实时
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+
+  securitySchemes:
+    gcosCoreIdentity:
+      type: http
+      scheme: bearer
+      bearerFormat: UNKNOWN
+      description: |
+        【TBD】由 GCOS Core 基线确定。
+        待确认：令牌类型、签发方、audience、有效期、刷新机制、传递头名称。
+        禁止：令牌出现在 URL 查询参数；令牌存储于 localStorage。
+      x-core-dependency: AWAITING_CORE_BASELINE
+
+  parameters:
+    CorrelationIdHeader:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+      description: |
+        请求追踪 ID。具体头名称由 Core 基线确定。
+      x-core-dependency: AWAITING_CORE_BASELINE
+
+  schemas:
+    ApiError:
+      type: object
+      required: [code, message, trace_id]
+      properties:
+        code:
+          type: string
+          description: 稳定的机器可读错误码，取自 Core 统一错误码表（待确认）
+          x-core-dependency: UNKNOWN
+        message:
+          type: string
+          description: 面向用户的可读提示，不得包含内部细节
+        trace_id:
+          type: string
+          description: 请求追踪 ID
+        details:
+          type: object
+          additionalProperties: true
+          description: 可选的结构化补充信息；禁止包含 Token、密码、隐私数据
+
+    CapabilityStatus:
+      type: string
+      enum:
+        - SUPPORTED
+        - SUPPORTED_WITH_LIMITS
+        - NOT_SUPPORTED
+        - NOT_APPROVED
+        - NOT_CONFIGURED
+        - TEMPORARILY_UNAVAILABLE
+        - UNKNOWN
+      description: 平台能力状态，语义见 PRD 8.2
+
+    PlatformCapability:
+      type: object
+      required: [capability, status]
+      properties:
+        capability:
+          type: string
+          description: 能力标识，如 video.upload / comments.read
+        status:
+          $ref: '#/components/schemas/CapabilityStatus'
+        reason:
+          type: string
+          nullable: true
+          description: 非 SUPPORTED 时必须给出可读原因
+        required_permission:
+          type: string
+          nullable: true
+        account_type_scope:
+          type: array
+          items:
+            type: string
+          description: 该判定适用的账号类型；能力判定不得只按平台名称
+
+    TenantScopedResource:
+      type: object
+      description: |
+        所有 Social 业务资源的公共字段语义。
+        字段名待 Core 基线冻结，但租户归属语义不可省略。
+      x-core-dependency: AWAITING_CORE_BASELINE
+      properties:
+        id:
+          type: string
+        tenant_id:
+          type: string
+          description: 必须来自可信上下文，禁止信任客户端传值
+          x-core-dependency: AWAITING_CORE_BASELINE
+        owner_merchant_id:
+          type: string
+          x-core-dependency: AWAITING_CORE_BASELINE
+
+    SocialEvent:
+      type: object
+      required:
+        [event_id, event_type, tenant_id, occurred_at, schema_version, source, correlation_id, payload]
+      properties:
+        event_id:
+          type: string
+        event_type:
+          type: string
+          example: social.publish.succeeded
+        tenant_id:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+        schema_version:
+          type: string
+        source:
+          type: string
+        correlation_id:
+          type: string
+        payload:
+          type: object
+
+# ---------------------------------------------------------------------------
+# 路径：建议结构，全部标记为草案
+# ---------------------------------------------------------------------------
+paths:
+  /dashboard:
+    get:
+      summary: 运营总览
+      operationId: getSocialDashboard
+      x-contract-status: DRAFT
+      x-core-dependency: AWAITING_CORE_BASELINE
+      responses:
+        '200':
+          description: |
+            成功。指标必须携带来源平台、统计时间、数据更新时间与统计口径。
+            平台 API 不可用时返回最后一次成功同步数据并标注 Stale，禁止伪装为实时。
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  account_summary:
+                    type: object
+                    description: 已连接平台数 / 已授权账号数 / 异常数 / 待重新授权数
+                  content_summary:
+                    type: object
+                  metrics:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        metric_name: { type: string }
+                        platform: { type: string }
+                        value: { type: number }
+                        statistical_definition: { type: string }
+                        data_time: { type: string, format: date-time }
+                        synced_at: { type: string, format: date-time }
+                        is_stale: { type: boolean }
+                  interaction_summary: { type: object }
+                  quota_summary: { type: object }
+        '403':
+          $ref: '#/components/responses/PermissionDenied'
+        '409':
+          $ref: '#/components/responses/ConnectionError'
+
+  /accounts:
+    get:
+      summary: 列出已授权社交账号
+      operationId: listSocialAccounts
+      x-contract-status: DRAFT
+      responses:
+        '200':
+          description: 成功。不得返回任何 Token 或凭据字段。
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string }
+                    platform: { type: string }
+                    account_name: { type: string }
+                    account_id: { type: string }
+                    status:
+                      type: string
+                      enum:
+                        - CONNECTED
+                        - AUTHORIZATION_PENDING
+                        - REAUTH_REQUIRED
+                        - EXPIRED
+                        - REVOKED
+                        - PERMISSION_INSUFFICIENT
+                        - PLATFORM_ERROR
+                        - DISCONNECTED
+                    granted_scopes: { type: array, items: { type: string } }
+                    last_synced_at: { type: string, format: date-time, nullable: true }
+                    supported_capabilities:
+                      type: array
+                      items: { $ref: '#/components/schemas/CapabilityStatus' }
+        '403':
+          $ref: '#/components/responses/PermissionDenied'
+
+  /accounts/{id}/capabilities:
+    get:
+      summary: 查询单账号的平台能力矩阵
+      operationId: getAccountCapabilities
+      x-contract-status: DRAFT
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: |
+            成功。能力判定必须综合 平台 + 账号类型 + 授权权限 + 应用审核状态 + 地区 + 内容类型。
+            禁止只按平台名称判断。
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PlatformCapability' }
+        '404':
+          description: 账号不存在或不属于当前租户（不得区分两者）
+
+  /contents:
+    get:
+      summary: 列出内容
+      operationId: listContents
+      x-contract-status: DRAFT
+      responses:
+        '200':
+          description: 成功
+        '403':
+          $ref: '#/components/responses/PermissionDenied'
+    post:
+      summary: 创建内容草稿
+      operationId: createContent
+      x-contract-status: DRAFT
+      description: |
+        内容状态机见 PRD 6.8。
+        创建成功仅代表 DRAFT，不得等同于发布成功。
+      responses:
+        '201':
+          description: 已创建，状态 DRAFT
+        '422':
+          description: 输入校验失败
+
+  /contents/{id}:
+    get:
+      summary: 读取内容详情
+      operationId: getContent
+      x-contract-status: DRAFT
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: 成功 }
+        '404': { description: 不存在或不属于当前租户 }
+    patch:
+      summary: 更新内容
+      operationId: updateContent
+      x-contract-status: DRAFT
+      responses:
+        '200': { description: 成功 }
+        '409': { description: 内容状态不允许修改，如 PUBLISHING }
+
+  /publish-jobs:
+    post:
+      summary: 创建发布任务
+      operationId: createPublishJobs
+      x-contract-status: DRAFT
+      description: |
+        每个目标账号必须生成独立任务。
+        创建前必须执行：账号连接 / Token 有效 / 权限 / 内容类型 / 格式 / 时长 / 比例 / 文案长度 / 额度 检查。
+        立即发布与定时发布均通过本端点创建任务；定时任务使用明确时区并以 UTC 存储。
+      responses:
+        '202':
+          description: 已接受，任务持久化；返回每个目标账号的独立任务 ID
+        '409':
+          description: |
+            前置检查失败。响应必须逐账号列出失败原因，禁止笼统返回"发布失败"。
+        '422':
+          description: 额度不足或订阅未生效
+    get:
+      summary: 列出发布任务
+      operationId: listPublishJobs
+      x-contract-status: DRAFT
+      description: 必须能展示每个任务的独立状态，不得合并为不可追踪请求。
+      responses:
+        '200':
+          description: |
+            任务状态枚举：QUEUED / VALIDATING / WAITING / PROCESSING / PUBLISHING /
+            PUBLISHED / FAILED / RETRYING / CANCELLED / UNKNOWN_RESULT。
+            UNKNOWN_RESULT 必须先查询平台状态或幂等检查，禁止盲目重发。
+
+  /analytics:
+    get:
+      summary: 查询社媒指标
+      operationId: getAnalytics
+      x-contract-status: DRAFT
+      description: |
+        必须返回指标口径、来源平台、数据时间、同步时间与数据可信状态。
+        禁止将不同平台定义不同的播放量直接相加称为统一播放量。
+        禁止将定期同步数据称为实时数据。
+      responses:
+        '200': { description: 成功 }
+        '409':
+          $ref: '#/components/responses/StaleData'
+
+  /comments:
+    get:
+      summary: 列出评论
+      operationId: listComments
+      x-contract-status: DRAFT
+      description: 仅返回平台官方 API 允许读取的评论；不支持的平台必须返回 NOT_SUPPORTED。
+      responses:
+        '200': { description: 成功 }
+
+  /comments/{id}/reply:
+    post:
+      summary: 回复评论
+      operationId: replyComment
+      x-contract-status: DRAFT
+      description: |
+        回复前必须校验：当前商户 / 账号归属 / 授权状态 / API 权限 / 平台是否允许回复 /
+        是否仍在允许回复的时间窗口；并记录审计。
+      responses:
+        '201': { description: 回复成功 }
+        '403':
+          $ref: '#/components/responses/PermissionDenied'
+        '501':
+          description: NOT_SUPPORTED — 平台官方 API 不支持
+
+  /conversations:
+    get:
+      summary: 列出私讯会话
+      operationId: listConversations
+      x-contract-status: DRAFT
+      description: |
+        若平台不开放私讯 API 或应用未获权限，必须明确显示不支持 / 未批准。
+        禁止网页自动化、Cookie 读取或模拟登录。
+      responses:
+        '200': { description: 成功 }
+        '501': { description: NOT_SUPPORTED }
+
+  /leads:
+    get:
+      summary: 列出社交线索
+      operationId: listLeads
+      x-contract-status: DRAFT
+      responses:
+        '200': { description: 成功 }
+
+  /quotas:
+    get:
+      summary: 查询额度与用量
+      operationId: getQuotas
+      x-contract-status: DRAFT
+      description: |
+        额度分类必须区分：视频发布 / 贴文发布 / 视频处理 / AI 翻译 / AI 内容生成 / 多平台分发。
+        额度状态：AVAILABLE / RESERVED / CONSUMED / RELEASED / REFUNDED / EXPIRED。
+      responses:
+        '200': { description: 成功 }
+
+  /platforms:
+    get:
+      summary: 查询平台配置与能力
+      operationId: listPlatforms
+      x-contract-status: DRAFT
+      responses:
+        '200': { description: 成功 }
+
+  /tracking-links:
+    post:
+      summary: 生成 UTM 追踪链接
+      operationId: createTrackingLink
+      x-contract-status: DRAFT
+      description: |
+        参数包括 utm_source / utm_medium / utm_campaign / utm_content /
+        social_platform / social_account / social_content_id。
+        订单与支付数据以 Core 为权威，Social 不自行创造订单数据。
+      responses:
+        '201': { description: 成功 }
+
+# ---------------------------------------------------------------------------
+# 事件契约草案
+# ---------------------------------------------------------------------------
+x-event-contract:
+  status: DRAFT
+  x-core-dependency: AWAITING_CORE_BASELINE
+  transport: AWAITING_CORE_BASELINE
+  reliability: "重要事件必须持久化；建议 Outbox + Worker + 幂等消费者；若 Core 已有正式 Outbox 则优先复用"
+  event_envelope:
+    $ref: '#/components/schemas/SocialEvent'
+  proposed_events:
+    - social.account.connected
+    - social.account.disconnected
+    - social.content.created
+    - social.publish.succeeded
+    - social.publish.failed
+    - social.comment.received
+    - social.message.received
+    - social.lead.created
+    - social.quota.consumed
+  required_event_fields:
+    - event_id
+    - event_type
+    - tenant_id
+    - occurred_at
+    - schema_version
+    - source
+    - correlation_id
+    - payload
+  consumer_requirements:
+    - 幂等处理
+    - 容忍重复投递
+    - 处理乱序
+    - Webhook 不得因来源为平台而获得全租户访问权
+
+# ---------------------------------------------------------------------------
+# 明确不实现（第一版）
+# ---------------------------------------------------------------------------
+x-excluded-scopes:
+  - 付费广告系统 (Google Ads / Meta Ads / TikTok Ads)
+  - 完整专业级视频剪辑软件
+  - AI 全自动无人审核发布
+  - AI 自动私讯客户
+  - 非官方平台数据抓取
+  - 粉丝购买 / 虚假互动 / 批量关注 / 批量点赞

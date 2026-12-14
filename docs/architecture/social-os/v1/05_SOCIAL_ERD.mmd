@@ -1,0 +1,446 @@
+erDiagram
+    %% ==================== SOC-01 Workspace & Creator ====================
+    CORE_TENANT ||--o{ SOCIAL_WORKSPACE : "core_tenant_id (CHAR26 ULID, reference, NOT merchant_id)"
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_WORKSPACE_MEMBER : "workspace_id"
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_CREATOR_PROFILE : "workspace_id"
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_BRAND : "workspace_id"
+    CORE_USER ||--o{ SOCIAL_WORKSPACE_MEMBER : "core_user_id (reference)"
+
+    SOCIAL_WORKSPACE {
+        ulid id PK
+        char26 core_tenant_id "FK-ref Core, NOT merchant_id"
+        text name
+        enum status "ACTIVE|SUSPENDED|ARCHIVED"
+        text default_timezone
+        text default_locale
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    SOCIAL_WORKSPACE_MEMBER {
+        ulid id PK
+        ulid workspace_id FK
+        text core_user_id "Core reference"
+        enum role "OWNER|ADMIN|CONTENT_MANAGER|PUBLISHER|ANALYST|CRM|ADS_MANAGER|COLLABORATOR|VIEWER"
+        enum status "INVITED|ACTIVE|SUSPENDED|REMOVED"
+        text invited_by
+        timestamptz joined_at
+    }
+    SOCIAL_CREATOR_PROFILE {
+        ulid id PK
+        ulid workspace_id FK
+        text display_name
+        text bio
+        ulid avatar_asset_id FK
+        text locale
+        enum status "DRAFT|ACTIVE|ARCHIVED"
+    }
+    SOCIAL_BRAND {
+        ulid id PK
+        ulid workspace_id FK
+        text name
+        ulid logo_asset_id FK
+        jsonb brand_settings
+        enum status "DRAFT|ACTIVE|ARCHIVED"
+    }
+
+    %% ==================== SOC-02 Connections ====================
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_PLATFORM_CONNECTION : "workspace_id"
+    SOCIAL_PLATFORM_CONNECTION ||--|| SOCIAL_CREDENTIAL : "credential_reference"
+    SOCIAL_PLATFORM_CONNECTION ||--o{ SOCIAL_CONNECTION_CAPABILITY : "connection_id"
+    SOCIAL_PLATFORM_CONNECTION ||--o{ SOCIAL_CONNECTION_SYNC_STATE : "connection_id"
+
+    SOCIAL_PLATFORM_CONNECTION {
+        ulid id PK
+        ulid workspace_id FK
+        enum platform "YOUTUBE|INSTAGRAM|FACEBOOK_PAGE|TIKTOK"
+        text external_account_id
+        text display_name
+        ulid credential_reference FK
+        text_array granted_scopes
+        timestamptz expires_at
+        enum connection_status "PENDING_AUTH|CONNECTED|LIMITED|EXPIRED|REVOKED|ERROR|DISCONNECTED"
+        timestamptz last_sync_at
+        text api_version
+    }
+    SOCIAL_CREDENTIAL {
+        ulid id PK
+        ulid connection_id FK
+        bytea encrypted_credential "HIGH-SENSITIVITY, key separated"
+        text key_ref
+        timestamptz rotated_at
+    }
+    SOCIAL_CONNECTION_CAPABILITY {
+        ulid id PK
+        ulid connection_id FK
+        text capability
+        enum status "SUPPORTED|LIMITED|MANUAL_REQUIRED|UNAVAILABLE|UNKNOWN"
+        text required_permission
+        timestamptz verified_at
+    }
+    SOCIAL_CONNECTION_SYNC_STATE {
+        ulid id PK
+        ulid connection_id FK
+        text resource
+        timestamptz last_sync_at
+        enum freshness "FRESH|DELAYED|STALE|PARTIAL|UNAVAILABLE"
+    }
+
+    %% ==================== SOC-03 Content ====================
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_CONTENT : "workspace_id"
+    SOCIAL_CREATOR_PROFILE ||--o{ SOCIAL_CONTENT : "creator_id"
+    SOCIAL_BRAND ||--o{ SOCIAL_CONTENT : "brand_id"
+    SOCIAL_CONTENT ||--o{ SOCIAL_CONTENT_VERSION : "content_id"
+    SOCIAL_CONTENT_VERSION ||--o{ SOCIAL_CONTENT_ASSET : "content_version_id"
+    SOCIAL_MEDIA_ASSET ||--o{ SOCIAL_CONTENT_ASSET : "media_asset_id"
+
+    SOCIAL_CONTENT {
+        ulid id PK
+        ulid workspace_id FK
+        ulid creator_id FK
+        ulid brand_id FK
+        text content_type
+        text title
+        text description
+        enum status "DRAFT|PROCESSING|READY|REVIEW_REQUIRED|APPROVED|SCHEDULED|PUBLISHING|PUBLISHED"
+        text created_by
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    SOCIAL_CONTENT_VERSION {
+        ulid id PK
+        ulid content_id FK
+        int version_number "UNIQUE(content_id,version_number)"
+        jsonb content_payload
+        text language
+        enum approval_status "PENDING|APPROVED|REJECTED"
+        timestamptz created_at
+    }
+    SOCIAL_CONTENT_ASSET {
+        ulid id PK
+        ulid content_version_id FK
+        ulid media_asset_id FK
+        text asset_role
+        int sort_order
+    }
+
+    %% ==================== SOC-04 AI ====================
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_AI_TASK : "workspace_id"
+    SOCIAL_AI_TASK ||--o| SOCIAL_AI_RESULT : "task_id"
+
+    SOCIAL_AI_TASK {
+        ulid id PK
+        ulid workspace_id FK
+        text task_type
+        text provider
+        text model
+        text input_reference
+        text output_reference
+        enum status "QUEUED|RUNNING|SUCCEEDED|FAILED|CANCELLED|NEED_REVIEW"
+        numeric estimated_cost
+        numeric actual_cost
+        timestamptz created_at
+        timestamptz completed_at
+    }
+    SOCIAL_AI_RESULT {
+        ulid id PK
+        ulid task_id FK
+        jsonb result_payload
+        bool human_modified
+        bool user_confirmed
+        text source_label "AI_DERIVED"
+    }
+
+    %% ==================== SOC-05 Media ====================
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_MEDIA_ASSET : "workspace_id"
+    SOCIAL_MEDIA_ASSET ||--o{ SOCIAL_MEDIA_VARIANT : "media_asset_id"
+    SOCIAL_MEDIA_ASSET ||--o| SOCIAL_MEDIA_SCAN_RESULT : "media_asset_id"
+
+    SOCIAL_MEDIA_ASSET {
+        ulid id PK
+        ulid workspace_id FK
+        text object_key
+        text media_type
+        text mime_type
+        bigint size_bytes
+        text checksum
+        enum scan_status "INITIATED|UPLOADING|UPLOADED|SCANNING|CLEAN|REJECTED"
+        enum processing_status "NONE|PROCESSING|READY|FAILED|DELETED"
+        int duration
+        jsonb metadata
+    }
+    SOCIAL_MEDIA_VARIANT {
+        ulid id PK
+        ulid media_asset_id FK
+        text variant_type
+        text object_key
+        int width
+        int height
+        int bitrate
+        text format
+        enum processing_status "PROCESSING|READY|FAILED"
+    }
+    SOCIAL_MEDIA_SCAN_RESULT {
+        ulid id PK
+        ulid media_asset_id FK
+        enum verdict "CLEAN|REJECTED"
+        text scanner_ref
+        timestamptz scanned_at
+    }
+
+    %% ==================== SOC-06 Publishing ====================
+    SOCIAL_CONTENT_VERSION ||--o{ SOCIAL_PUBLISH_JOB : "content_version_id"
+    SOCIAL_PLATFORM_CONNECTION ||--o{ SOCIAL_PUBLISH_JOB : "connection_id"
+    SOCIAL_PUBLISH_JOB ||--o{ SOCIAL_PUBLISH_ATTEMPT : "job_id"
+    SOCIAL_PUBLISH_JOB ||--o| SOCIAL_PUBLISH_RECEIPT : "job_id"
+
+    SOCIAL_PUBLISH_JOB {
+        ulid id PK
+        ulid workspace_id FK
+        ulid content_version_id FK
+        ulid connection_id FK
+        timestamptz scheduled_at
+        text idempotency_key "UNIQUE"
+        enum status "QUEUED|SUBMITTING|ACCEPTED|PUBLISHING|PUBLISHED|VERIFIED|FAILED|UNKNOWN|ACTION_REQUIRED|CANCELLED"
+        int attempt_count
+        text last_error_code
+    }
+    SOCIAL_PUBLISH_ATTEMPT {
+        ulid id PK
+        ulid job_id FK
+        int attempt_no
+        enum result "SUCCESS|FAIL|TIMEOUT|UNKNOWN"
+        text error_code
+        timestamptz occurred_at
+    }
+    SOCIAL_PUBLISH_RECEIPT {
+        ulid id PK
+        ulid publish_job_id FK
+        text external_post_id
+        timestamptz accepted_at
+        timestamptz published_at
+        timestamptz verified_at
+        text verification_source
+        text raw_receipt_reference
+    }
+
+    %% ==================== SOC-07 Engagement ====================
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_ENGAGEMENT_EVENT : "workspace_id"
+    SOCIAL_PLATFORM_CONNECTION ||--o{ SOCIAL_ENGAGEMENT_EVENT : "connection_id"
+    SOCIAL_ENGAGEMENT_EVENT ||--o| SOCIAL_ENGAGEMENT_REPLY : "event_id"
+
+    SOCIAL_ENGAGEMENT_EVENT {
+        ulid id PK
+        ulid workspace_id FK
+        ulid connection_id FK
+        text external_event_id "UNIQUE(connection_id,external_event_id)"
+        text event_type
+        enum source "OFFICIAL_API|OFFICIAL_WEBHOOK|MANUAL|IMPORTED"
+        timestamptz occurred_at
+        timestamptz received_at
+        text payload_reference
+        enum status "NEW|ACKNOWLEDGED|IN_PROGRESS|REPLIED|CONVERTED|IGNORED|CLOSED"
+    }
+    SOCIAL_ENGAGEMENT_REPLY {
+        ulid id PK
+        ulid event_id FK
+        text reply_payload_reference
+        text source "MANUAL or OFFICIAL_API"
+        timestamptz replied_at
+    }
+
+    %% ==================== SOC-08 Analytics ====================
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_METRIC_SNAPSHOT : "workspace_id"
+    SOCIAL_PLATFORM_CONNECTION ||--o{ SOCIAL_METRIC_SNAPSHOT : "connection_id"
+    SOCIAL_CONTENT ||--o{ SOCIAL_METRIC_SNAPSHOT : "content_id"
+
+    SOCIAL_METRIC_SNAPSHOT {
+        ulid id PK
+        ulid workspace_id FK
+        ulid connection_id FK
+        ulid content_id FK
+        text external_content_id
+        text metric_code FK
+        numeric metric_value
+        text metric_unit
+        enum source "OFFICIAL_API|OFFICIAL_WEBHOOK|GCOS_OWN|MANUAL|IMPORTED|AI_DERIVED|ESTIMATED"
+        timestamptz collected_at
+        timestamptz period_start
+        timestamptz period_end
+        text definition_version
+    }
+    SOCIAL_METRIC_DEFINITION {
+        text metric_code PK
+        text metric_name
+        text source
+        text formula
+        text granularity
+        text currency
+        text timezone
+        text window
+        bool is_estimated
+        text version
+    }
+    SOCIAL_METRIC_SNAPSHOT }o--|| SOCIAL_METRIC_DEFINITION : "metric_code"
+
+    %% ==================== SOC-09 Growth Page ====================
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_GROWTH_PAGE : "workspace_id"
+    SOCIAL_GROWTH_PAGE ||--o{ SOCIAL_GROWTH_TOUCHPOINT : "page_reference"
+
+    SOCIAL_GROWTH_PAGE {
+        ulid id PK
+        ulid workspace_id FK
+        text page_reference "W1/W3 Website Engine"
+        jsonb bindings
+        enum status "DRAFT|REVIEW|PUBLISHED|ARCHIVED"
+        timestamptz published_at
+    }
+    SOCIAL_GROWTH_TOUCHPOINT {
+        ulid id PK
+        ulid workspace_id FK
+        text page_reference FK
+        text content_reference
+        text campaign_reference
+        text visitor_key
+        text event_type "page_view|content_view|CTA_click|product_view|booking_start|inquiry_submit|checkout_start|purchase_confirmed"
+        timestamptz occurred_at
+        enum consent_state "GRANTED|DENIED|UNKNOWN"
+    }
+
+    %% ==================== SOC-10 CRM ====================
+    SOCIAL_GROWTH_TOUCHPOINT ||--o{ SOCIAL_LEAD : "source_touchpoint_id"
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_LEAD : "workspace_id"
+    SOCIAL_LEAD ||--o{ SOCIAL_OPPORTUNITY : "lead_id"
+
+    SOCIAL_LEAD {
+        ulid id PK
+        ulid workspace_id FK
+        text name
+        text email_reference "HIGH-SENSITIVITY"
+        ulid source_touchpoint_id FK
+        enum lifecycle_status "NEW|QUALIFIED|CONTACTED|ENGAGED|CONVERTED|DISQUALIFIED|LOST|ARCHIVED"
+        timestamptz created_at
+    }
+    SOCIAL_OPPORTUNITY {
+        ulid id PK
+        ulid workspace_id FK
+        ulid lead_id FK
+        text opportunity_type
+        numeric estimated_value
+        text currency
+        enum stage "OPEN|NEGOTIATION|WON|LOST"
+        timestamptz closed_at
+    }
+
+    %% ==================== SOC-11 Ads ====================
+    SOCIAL_PLATFORM_CONNECTION ||--o{ SOCIAL_AD_ACCOUNT : "connection_id"
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_AD_ACCOUNT : "workspace_id"
+    SOCIAL_AD_ACCOUNT ||--o{ SOCIAL_AD_CAMPAIGN : "ad_account_id"
+    SOCIAL_AD_CAMPAIGN ||--o{ SOCIAL_AD_METRIC_SNAPSHOT : "campaign_id"
+    SOCIAL_AD_CAMPAIGN ||--o{ SOCIAL_AD_BUDGET_CHANGE : "campaign_id"
+
+    SOCIAL_AD_ACCOUNT {
+        ulid id PK
+        ulid workspace_id FK
+        ulid connection_id FK
+        enum platform "GOOGLE|META|TIKTOK"
+        text external_account_id
+        enum status "ACTIVE|LIMITED|DISCONNECTED"
+    }
+    SOCIAL_AD_CAMPAIGN {
+        ulid id PK
+        ulid workspace_id FK
+        ulid ad_account_id FK
+        text external_campaign_id
+        text name
+        text objective
+        enum status "DRAFT|REVIEW|AUTHORIZED|SUBMITTED|ACTIVE|PAUSED|ENDED|REJECTED"
+        text currency
+    }
+    SOCIAL_AD_METRIC_SNAPSHOT {
+        ulid id PK
+        ulid campaign_id FK
+        text metric_code
+        numeric metric_value
+        text currency
+        timestamptz collected_at
+        text source "OFFICIAL_AD_API"
+    }
+    SOCIAL_AD_BUDGET_CHANGE {
+        ulid id PK
+        ulid campaign_id FK
+        numeric from_value
+        numeric to_value
+        text currency
+        text approved_by
+        text reason
+        timestamptz occurred_at
+    }
+
+    %% ==================== Attribution ====================
+    SOCIAL_LEAD ||--o{ SOCIAL_ATTRIBUTION_RESULT : "lead_id"
+    SOCIAL_METRIC_SNAPSHOT ||--o| SOCIAL_ATTRIBUTION_RESULT : "content_metric_ref"
+
+    SOCIAL_ATTRIBUTION_RESULT {
+        ulid id PK
+        ulid workspace_id FK
+        ulid lead_id FK
+        text order_reference "Commerce Core reference"
+        enum model "FIRST_TOUCH|LAST_TOUCH|LINEAR|POSITION_BASED|UNATTRIBUTED"
+        text model_version
+        text window
+        jsonb touchpoint_order
+        text source_confidence
+        text order_status
+        numeric weight
+    }
+
+    %% ==================== Infrastructure ====================
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_OUTBOX_EVENT : "workspace_id"
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_AUDIT_LOG : "workspace_id"
+    SOCIAL_WORKSPACE ||--o{ SOCIAL_USAGE_EVENT : "workspace_id"
+
+    SOCIAL_OUTBOX_EVENT {
+        ulid event_id PK
+        text event_type
+        text schema_version
+        ulid workspace_id FK
+        char26 core_tenant_id
+        text correlation_id
+        text causation_id
+        jsonb payload
+        timestamptz occurred_at
+        timestamptz produced_at
+        timestamptz published_at
+    }
+    SOCIAL_AUDIT_LOG {
+        ulid id PK
+        ulid workspace_id FK
+        text actor
+        text action
+        text resource
+        timestamptz occurred_at
+        text source
+    }
+    SOCIAL_USAGE_EVENT {
+        ulid id PK
+        ulid workspace_id FK
+        text metric
+        numeric quantity
+        timestamptz occurred_at
+    }
+    SOCIAL_WEBHOOK_EVENT {
+        ulid id PK
+        text external_id "UNIQUE"
+        text source
+        bool verified
+        timestamptz received_at
+    }
+    SOCIAL_JOB_RUN {
+        ulid id PK
+        text job_id
+        text type
+        enum status "QUEUED|RUNNING|SUCCEEDED|FAILED|DEAD"
+        int attempt
+        text error
+        ulid workspace_id FK
+    }

@@ -1,0 +1,1 @@
+SWAGGER_PARSER_VALIDATE=PASS version=3.0.3 paths=41

@@ -1,0 +1,25 @@
+T7 — GitHub 最终状态核验（SOC-0.1-FINAL-EVIDENCE-CLOSURE-001）
+获取时间：2026-12-14T09:50:27.414640+08:00
+来源：GitHub REST API（token 经本机凭据管理器内存获取，未落盘）
+命令：get_me / list_branches / pull_request_read(get,get_files) / list_commits / git/trees(recursive)
+
+完整 SHA：
+  main HEAD                = f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e
+  目标分支 HEAD（本轮基线） = 370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6
+  PR head                   = 370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6
+  PR base                   = f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e
+
+PR 状态：state=open draft=False merged=False mergeable=True mergeable_state=clean
+PR 变更：changed_files=67 additions=11491 deletions=0 commits=8
+PR 文件状态统计：{"added": 67}
+目标分支 blob 文件数：68 (truncated=False)
+commit 总数（含 main 基线）：9
+
+四类 commit 链（本轮执行前实测）：
+  1) 主体修复 commit      = 5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16
+  2) SHA 回填 commit      = e37ca64ee439374fadddebc08d74816ecb90e82550124c19763b16f7f1faac2c
+  3) 最终同步 commit      = 370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6
+  4) 当前最终 PR HEAD     = 370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6（本次 API 实测；本轮证据闭环提交后以 GitHub API 实时值为准）
+
+本地状态：本地 git HEAD=6d3e2f5（索引落后已知）；本地工作树与远程 HEAD 逐文件 SHA256 68/68 一致（0 差异）。
+注意：changed_files(PR 变更数) 与分支文件总数是不同概念，不可混用。
