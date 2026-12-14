@@ -139,3 +139,25 @@
 | 测试验收 | 测试需真实执行 | 审计报告 §6 十项测试真实结果，NOT_RUN 如实标注 | 见审计报告 |
 
 本次修复的详细证据、命令与最终状态见 `SOC-0.1_AUDIT_REMEDIATION_REPORT.md`。
+
+---
+
+## 7. SOC-0.1 最终修复追溯（SOC-0.1-FINAL-REMEDIATION-AND-ACCEPTANCE-001）
+
+| 审计项 | 问题 | 修复落点 | 验收标准 | 测试编号 | 状态 |
+|---|---|---|---|---|---|
+| P0-01 | DELETE 空 requestBody + 幂等语义 | 06 `revokeConnection`：删空 body、`x-request-body: none`、path 参数 id、optional 幂等键；全量 DELETE 仅此一处 | OpenAPI 3.0.3 校验通过，无无意义请求体 | T1/T2 | 已修复 |
+| P0-02 | 幂等键规则冲突 | 06 `info.x-idempotency-policy`（REQUIRED/OPTIONAL/NONE 唯一权威）+ 29 写操作参数一致性 | 29/29 写操作 x-idempotency 与参数匹配 | T2 | 已修复 |
+| P0-03 | 标准错误响应缺失/混淆 | 06：10 个错误组件按语义引用；ApiError 统一 envelope + trace_id；删未引用的 StaleData | 400/401/403/404/409/422/429/500/501/503 按需引用，无伪成功 | T2 | 已修复 |
+| P0-04 | Request Schema 审查 | 06：ApproveContentRequest.decision 必填、ActionRequest.force 不得绕过校验、无客户端权威字段 | 25 个 Request Schema 无空 Schema/无权字段 | T2 | 已修复 |
+| P0-05 | 真实 OpenAPI 规范验证 | 两个独立验证器（openapi-spec-validator / swagger-parser）+ 12 项 V1~V12 脚本 | 12/12 PASS，记录命令/版本/退出码/完整输出 | T1 | 已修复 |
+| P1-01 | T1–T10 重跑 | evidence/test-results/final-remediation/（10 项真实执行，原始输出） | 10/10 PASS，无 NOT_RUN 冒充 | T1–T10 | 已修复 |
+| P1-02 | 测试编号一致 | 15 §17、FINAL_REMEDIATION_REPORT、FINAL_TEST_RESULTS 统一 T1–T10 | 编号/结论一致 | T1–T10 | 已修复 |
+| P1-03 | GitHub 文件/SHA 核验 | T7_github_state.txt（API：main/分支完整 SHA、45 added/0 mod/0 del、PR open） | 以 API 为准，完整 SHA | T7 | 已修复 |
+| P2-01 | 最终报告过期内容 | FINAL 重写：42 文件/旧 SHA/22 ADR/A-B-C 等级/旧测试结论全部更正，四类 commit 分列 | 历史事实不被覆盖，数字一致 | T9 | 已修复 |
+| P2-02 | 平台证据 A/B/C 残留 | 08 正文旧等级全部替换为四级制；PRIMARY=0 保持 | 无旧等级作权威 | T5 | 已修复 |
+| P2-03 | ADR/RTM 联动 | 新增 ADR-SOC-027~029；本 §7 | 决策与实际修复一致 | T5 | 已修复 |
+| P2-04 | Core 基线证据保护 | 矩阵 VERIFIED=0、最高 PARTIALLY_VERIFIED 保持不变 | 无新增原始证据不提升等级 | T6 | 已修复 |
+| P2-05 | 公开仓库历史安全 | 3 处公开文档私有路径移除；.gitignore；T8 扫描 40 文件 0 命中；历史残留披露 | 当前树无凭证/私有路径，历史风险如实披露 | T8 | 已修复（历史残留披露） |
+
+本轮修复的详细证据、命令与最终状态见 `SOC-0.1_FINAL_REMEDIATION_REPORT.md`、`SOC-0.1_FINAL_TEST_RESULTS.md` 与 `evidence/test-results/final-remediation/`。

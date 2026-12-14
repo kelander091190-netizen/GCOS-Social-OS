@@ -147,6 +147,24 @@
 - 理由：工作日志含本地路径与内部执行细节，不应公开；最小披露原则。
 - 影响：.gitignore、远程分支文件删除、审计报告风险披露。
 
+### ADR-SOC-027 幂等策略三态化为唯一权威规则（最终修复 P0-02）
+- 状态：ACCEPTED
+- 决策：写操作幂等策略统一为 REQUIRED / OPTIONAL / NONE 三态，唯一权威定义置于 `06_OPENAPI.yaml` 的 `info.x-idempotency-policy`；REQUIRED 操作在参数层强制 `IdempotencyKeyRequired`（required: true），OPTIONAL 用 `IdempotencyKey`，NONE 不接受幂等键；明确作用域 `(workspaceId, operationId, key)`、24h TTL、重放/并发/同键异 payload 行为。发布/媒体上传/广告预算按高副作用语义检查。
+- 理由：原全局参数 `required:false` 与 operation-level `x-idempotency: required` 冲突， ChatGPT 独立审计指出。不得仅改标记不检查真实语义。
+- 影响：06 OPENAPI（29 写操作幂等参数一致性 29/29）。
+
+### ADR-SOC-028 DELETE 不制造空请求体，错误响应统一 envelope（最终修复 P0-01/P0-03）
+- 状态：ACCEPTED
+- 决策：`revokeConnection` 的 DELETE 删除无 content/schema 的空 requestBody，改用 `x-request-body: none` 扩展 + path 参数定位；所有非 2xx 使用统一 `ApiError` envelope，`request_id` 由响应头 `X-Request-Id` 与 body `trace_id` 双通道携带；错误组件按业务语义引用（400/401/403/404/409/422/429/500/501/503），不机械添加；未被引用的 StaleData 组件移除；认证/权限/租户隔离错误不混淆。
+- 理由：空 requestBody 导致 OpenAPI 3.0.3 规范校验失败；错误响应分散且描述混淆（400 曾写"或无权限"）。
+- 影响：06 OPENAPI（DELETE 修复、10 个错误组件均被实际引用、ApiError 增强）。
+
+### ADR-SOC-029 官方证据四级制彻底替换旧 A/B/C（最终修复 P2-02）
+- 状态：ACCEPTED
+- 决策：08 平台能力矩阵正文中的"证据等级 A/B/C"表述全部替换为四级制（`SEARCH_RESULT_ONLY` 等）；旧 A/B/C 仅在历史映射说明中出现、不作权威等级；`OFFICIAL_PRIMARY_SOURCE_VERIFIED=0` 保持不变，不因搜索结果升级。
+- 理由：任务书要求不允许继续将旧 A/B/C 作为权威等级；搜索摘要不等于官方原文核验，官方文档存在 ≠ 已获 API 权限。
+- 影响：08 平台能力矩阵、`evidence/platform-docs/OFFICIAL_API_EVIDENCE.md`。
+
 ---
 
 ## 决策变更流程

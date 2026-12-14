@@ -6,7 +6,7 @@
 | 阶段状态 | **交付完成，等待独立审查** |
 | Gate 判定 | `SOC-0_GATE_BLOCKED_BY_CORE_BASELINE` — 交付物已齐备，但不得据此启动 SOC-1 |
 | 交付日期 | 2026-12-14 |
-| 工作区 | `E:/AI智能/2026-12-14-02-08-27` |
+| 工作区 | 本地私有工作区（路径不公开；交付以 GitHub 仓库为准） |
 
 ---
 
@@ -21,7 +21,7 @@
 | 5 | Integration Contract 草案 | 已产出 C-01 ~ C-14，未冻结 |
 | 6 | API 契约草案 | 已产出 OpenAPI 3.0.3 结构，未冻结 |
 | 7 | 数据所有权矩阵与表清单 | 已产出，所有表标记 `PLANNED — NOT_CREATED` |
-| 8 | 官方平台 API 能力核验 | YouTube / Meta / Facebook 官方文档已核；TikTok 标记证据等级 B/C |
+| 8 | 官方平台 API 能力核验 | YouTube / Meta / Facebook 官方搜索摘要已收录（`SEARCH_RESULT_ONLY`，非原文核验）；TikTok 标记 `SEARCH_RESULT_ONLY` / `NOT_VERIFIED` |
 | 9 | 平台能力矩阵 | 已产出，区分文档层与 Runtime 层；无 Runtime `SUPPORTED` |
 | 10 | 官方证据记录 | 已产出，按 A/B/C 证据等级归档来源 |
 | 11 | Gap Register | 已产出，37 项缺口全部 OPEN 并附解除条件 |

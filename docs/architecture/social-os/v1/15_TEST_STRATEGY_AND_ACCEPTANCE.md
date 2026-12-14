@@ -217,3 +217,28 @@ Worker 崩溃可恢复；重复消息安全；超时不重复发布；授权过�
 10. Git diff 与提交范围检查（更新原 PR #1，不新建）。
 
 未实际执行的测试在审计报告中标记 `NOT_RUN`，不以 PASS 代替。
+
+---
+
+## 18. 最终修复阶段 T1–T10 真实执行结果（SOC-0.1-FINAL-REMEDIATION-AND-ACCEPTANCE-001）
+
+本轮按任务书 P1 要求**重新真实执行**全部十项契约层测试，不继承旧 PASS。原始命令、工具版本、退出码、完整输出与证据文件见：
+
+- 结构化结果：`evidence/test-results/final-remediation/T1-T10_results.json`
+- 逐项原始输出：`evidence/test-results/final-remediation/T1_*.txt` ~ `T10_*.txt`
+- 人类可读汇总：`SOC-0.1_FINAL_TEST_RESULTS.md`
+
+| 测试 | 验收内容 | 结果 | 证据文件 |
+|---|---|---|---|
+| T1 | OpenAPI YAML + 3.0.3 规范验证（双验证器 + 12 项检查） | PASS | T1_openapi_spec_validation.txt |
+| T2 | Schema/Response/Parameter/$ref 完整性 | PASS | T2_schema_ref_integrity.txt |
+| T3 | 十二域 API Traceability 一致性（49/49） | PASS | T3_api_traceability.txt |
+| T4 | Core Identity 边界与 Mock 标记 | PASS | T4_core_identity_boundary.txt |
+| T5 | 三类 SOC-1 Gate 一致性 | PASS | T5_soc1_gate_consistency.txt |
+| T6 | Core 基线证据等级（VERIFIED=0） | PASS | T6_core_baseline_evidence.txt |
+| T7 | GitHub 文件数/PR 差异/完整 SHA | PASS | T7_github_state.txt |
+| T8 | 凭证/私有路径扫描（40 文件 0 命中） | PASS | T8_credential_scan.txt |
+| T9 | Markdown 链接与文档引用 | PASS | T9_markdown_links.txt |
+| T10 | Git 变更范围与授权边界（remote 无凭证） | PASS | T10_git_scope.txt |
+
+注意：T1 的 OpenAPI 规范验证使用真正的 `openapi-spec-validator 0.7.1` 与 `@apidevtools/swagger-parser 10.1.1`，**不是正则或自制结构扫描**；结构扫描（V3~V12）作为补充检查，与规范验证互补。

@@ -7,7 +7,9 @@
 | 审计基准 | PR #1 HEAD `6840d8e1a13f4edf4aa48ef60447f049078a4855bdd2084024a133f287b1cd09`（执行前重新获取确认） |
 | 目标仓库 | `kelander091190-netizen/GCOS-Social-OS` |
 | 目标分支 | `soc-0.1/architecture-freeze` |
-| 最终状态 | `PASS_WITH_GAPS` |
+| 最终状态 | `PASS_WITH_GAPS`（第一轮审计修复的历史结论） |
+
+> **后续修复说明**：本报告记录 `SOC-0.1-AUDIT-REMEDIATION-001`（第一轮）的历史事实与结论。其后执行了 `SOC-0.1-FINAL-REMEDIATION-AND-ACCEPTANCE-001`（最终修复），修复了 ChatGPT 独立审计发现的 P0/P1/P2 问题（OpenAPI 空 requestBody、幂等三态化、错误响应统一、真实规范验证、T1–T10 重跑、私有路径清理等）。**最新状态以 `SOC-0.1_FINAL_REMEDIATION_REPORT.md` 为准**；本报告的 commit SHA、文件数、测试结论为其执行时点快照，不应作为当前最新值。
 
 ---
 
@@ -18,7 +20,7 @@
 | 获取 main / feature 最新 | ✅ | main `f99ee66c`；feature `6840d8e1`（与审计基准一致） |
 | 确认 PR #1 状态/HEAD/变更 | ✅ | open；head `6840d8e1`；base `main`；2 commits；41 changed files |
 | 本地与远程一致性 | ⚠️ 分叉 | 本地 git HEAD `6d3e2f5`（REST 提交未同步到本地）；本次直接对远程分支操作 |
-| 备份完整工作区 | ✅ | `E:/AI智能/...bak-audit-20261214-081824`（41 文件，未覆盖原始交付） |
+| 备份完整工作区 | ✅ | 本地私有临时备份（路径不公开；41 文件，未覆盖原始交付） |
 | 全量敏感信息扫描 | ✅ | 45 文件扫描；凭证零命中（详见 §6 T8） |
 | 本地 git remote 含 PAT | ✅ 已清除 | `git remote set-url` 移除 PAT；确认无凭证写入源码/配置/历史 |
 

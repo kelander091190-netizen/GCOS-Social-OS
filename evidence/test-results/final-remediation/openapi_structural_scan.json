@@ -1,0 +1,1095 @@
+{
+ "total_operations": 49,
+ "write_operations": 29,
+ "total_paths": 41,
+ "schemas": 42,
+ "parameters": 9,
+ "responses": 10,
+ "issues_count": 0,
+ "issues": [],
+ "operations": [
+  {
+   "path": "/workspaces",
+   "method": "get",
+   "operationId": "listWorkspaces",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces",
+   "method": "post",
+   "operationId": "createWorkspace",
+   "write": true,
+   "x_permission": "social.workspace.manage",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "201",
+    "400",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}",
+   "method": "get",
+   "operationId": "getWorkspace",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "404",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}",
+   "method": "patch",
+   "operationId": "updateWorkspace",
+   "write": true,
+   "x_permission": "social.workspace.manage",
+   "x_idempotency": "optional",
+   "idem_param": "IdempotencyKey",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/members",
+   "method": "get",
+   "operationId": "listMembers",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/members",
+   "method": "post",
+   "operationId": "inviteMember",
+   "write": true,
+   "x_permission": "social.workspace.manage",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "201",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/connections",
+   "method": "get",
+   "operationId": "listConnections",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/connections/{platform}/authorize",
+   "method": "post",
+   "operationId": "authorizeConnection",
+   "write": true,
+   "x_permission": "social.connection.manage",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "platform",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500",
+    "501"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/connections/callback",
+   "method": "get",
+   "operationId": "connectionCallback",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "302",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/connections/{id}",
+   "method": "delete",
+   "operationId": "revokeConnection",
+   "write": true,
+   "x_permission": "social.connection.manage",
+   "x_idempotency": "optional",
+   "idem_param": "IdempotencyKey",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "204",
+    "401",
+    "403",
+    "404",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/connections/{id}/capabilities",
+   "method": "get",
+   "operationId": "getConnectionCapabilities",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "404",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/content",
+   "method": "get",
+   "operationId": "listContent",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/content",
+   "method": "post",
+   "operationId": "createContent",
+   "write": true,
+   "x_permission": "social.content.create",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "201",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/content/{id}",
+   "method": "get",
+   "operationId": "getContent",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "404",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/content/{id}",
+   "method": "patch",
+   "operationId": "updateContent",
+   "write": true,
+   "x_permission": "social.content.edit",
+   "x_idempotency": "optional",
+   "idem_param": "IdempotencyKey",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/content/{id}/versions",
+   "method": "post",
+   "operationId": "createContentVersion",
+   "write": true,
+   "x_permission": "social.content.edit",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "201",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/content/{id}/approve",
+   "method": "post",
+   "operationId": "approveContent",
+   "write": true,
+   "x_permission": "social.content.approve",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "409",
+    "422",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/ai/tasks",
+   "method": "post",
+   "operationId": "createAiTask",
+   "write": true,
+   "x_permission": "social.ai.execute",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "202",
+    "400",
+    "401",
+    "403",
+    "409",
+    "422",
+    "429",
+    "500",
+    "503"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/ai/tasks/{taskId}",
+   "method": "get",
+   "operationId": "getAiTask",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "taskId",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "404",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/ai/tasks/{taskId}/confirm",
+   "method": "post",
+   "operationId": "confirmAiResult",
+   "write": true,
+   "x_permission": "social.ai.execute",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "taskId",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "409",
+    "422",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/media/init-upload",
+   "method": "post",
+   "operationId": "initUpload",
+   "write": true,
+   "x_permission": "social.media.upload",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "201",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500",
+    "503"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/media/{id}/chunk",
+   "method": "put",
+   "operationId": "uploadChunk",
+   "write": true,
+   "x_permission": "social.media.upload",
+   "x_idempotency": "optional",
+   "idem_param": "IdempotencyKey",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500",
+    "503"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/media/{id}/complete",
+   "method": "post",
+   "operationId": "completeUpload",
+   "write": true,
+   "x_permission": "social.media.upload",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "202",
+    "400",
+    "401",
+    "403",
+    "409",
+    "422",
+    "500",
+    "503"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/media/{id}/download-url",
+   "method": "post",
+   "operationId": "getDownloadUrl",
+   "write": true,
+   "x_permission": "social.media.read",
+   "x_idempotency": "none",
+   "idem_param": null,
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/publishing/jobs",
+   "method": "post",
+   "operationId": "createPublishJob",
+   "write": true,
+   "x_permission": "social.publish.execute",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "202",
+    "400",
+    "401",
+    "403",
+    "409",
+    "422",
+    "500",
+    "503"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/publishing/jobs",
+   "method": "get",
+   "operationId": "listPublishJobs",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/publishing/jobs/{id}",
+   "method": "get",
+   "operationId": "getPublishJob",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "404",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/publishing/jobs/{id}/cancel",
+   "method": "post",
+   "operationId": "cancelPublishJob",
+   "write": true,
+   "x_permission": "social.publish.execute",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/publishing/jobs/{id}/recheck",
+   "method": "post",
+   "operationId": "recheckPublishJob",
+   "write": true,
+   "x_permission": "social.publish.execute",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500",
+    "503"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/publishing/calendar",
+   "method": "get",
+   "operationId": "getPublishingCalendar",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/engagement",
+   "method": "get",
+   "operationId": "listEngagement",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/engagement/{id}/reply",
+   "method": "post",
+   "operationId": "replyEngagement",
+   "write": true,
+   "x_permission": "social.engagement.reply",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "201",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500",
+    "501",
+    "503"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/engagement/manual",
+   "method": "post",
+   "operationId": "createManualEngagement",
+   "write": true,
+   "x_permission": "social.engagement.manage",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "201",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/analytics/metrics",
+   "method": "get",
+   "operationId": "getMetrics",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/analytics/attribution",
+   "method": "get",
+   "operationId": "getAttribution",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/analytics/sync",
+   "method": "post",
+   "operationId": "syncAnalytics",
+   "write": true,
+   "x_permission": "social.analytics.sync",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "202",
+    "400",
+    "401",
+    "403",
+    "409",
+    "429",
+    "500",
+    "501",
+    "503"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/growth-pages",
+   "method": "get",
+   "operationId": "listGrowthPages",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/growth-pages",
+   "method": "post",
+   "operationId": "createGrowthPage",
+   "write": true,
+   "x_permission": "social.growthpage.manage",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "201",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/growth-pages/{id}/publish",
+   "method": "post",
+   "operationId": "publishGrowthPage",
+   "write": true,
+   "x_permission": "social.growthpage.publish",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "202",
+    "400",
+    "401",
+    "403",
+    "409",
+    "422",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/leads",
+   "method": "get",
+   "operationId": "listLeads",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/leads",
+   "method": "post",
+   "operationId": "createLead",
+   "write": true,
+   "x_permission": "social.crm.manage",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "201",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/leads/{id}/qualify",
+   "method": "post",
+   "operationId": "qualifyLead",
+   "write": true,
+   "x_permission": "social.crm.manage",
+   "x_idempotency": "optional",
+   "idem_param": "IdempotencyKey",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "409",
+    "422",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/ads/accounts",
+   "method": "get",
+   "operationId": "listAdAccounts",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/ads/campaigns",
+   "method": "post",
+   "operationId": "createAdCampaign",
+   "write": true,
+   "x_permission": "social.ads.manage",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "201",
+    "400",
+    "401",
+    "403",
+    "409",
+    "422",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/ads/campaigns/{id}/submit",
+   "method": "post",
+   "operationId": "submitAdCampaign",
+   "write": true,
+   "x_permission": "social.ads.manage",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "202",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500",
+    "501",
+    "503"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/ads/campaigns/{id}/budget",
+   "method": "post",
+   "operationId": "changeAdBudget",
+   "write": true,
+   "x_permission": "social.ads.budget.approve",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "409",
+    "422",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/insights/recommendations",
+   "method": "get",
+   "operationId": "listRecommendations",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/insights/recommendations/{id}/accept",
+   "method": "post",
+   "operationId": "acceptRecommendation",
+   "write": true,
+   "x_permission": "social.insights.manage",
+   "x_idempotency": "required",
+   "idem_param": "IdempotencyKeyRequired",
+   "path_params": [
+    "id",
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "OK",
+   "response_codes": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "409",
+    "500"
+   ]
+  },
+  {
+   "path": "/workspaces/{workspaceId}/audit",
+   "method": "get",
+   "operationId": "listAudit",
+   "write": false,
+   "x_permission": null,
+   "x_idempotency": null,
+   "idem_param": null,
+   "path_params": [
+    "workspaceId"
+   ],
+   "missing_path_params": [],
+   "requestBody": "none",
+   "response_codes": [
+    "200",
+    "401",
+    "403",
+    "500"
+   ]
+  }
+ ]
+}

@@ -9,7 +9,7 @@
 | 证据来源 | `evidence/platform-docs/OFFICIAL_API_EVIDENCE.md`（四级分级，见下） |
 | 修订 | 2026-12-14 SOC-0.1 审计修复 P2-03：旧 A/B/C 分级改为四级 |
 
-> **证据分级更新（P2-03）**：原 A/B/C 分级已重构为 `OFFICIAL_PRIMARY_SOURCE_VERIFIED` / `OFFICIAL_REFERENCE_INDEXED` / `SEARCH_RESULT_ONLY` / `NOT_VERIFIED`。搜索引擎摘要（含官方域名摘要）统一为 `SEARCH_RESULT_ONLY`，**不得作为官方原文核验证据**。本环境官方页面直连不可用，当前 `OFFICIAL_PRIMARY_SOURCE_VERIFIED` 为 0 项。下文中出现的"证据等级 A/B/C"为旧标记，对应读作：A→`SEARCH_RESULT_ONLY`，B→`OFFICIAL_REFERENCE_INDEXED`，C→`SEARCH_RESULT_ONLY`（禁用于实现）。所有平台 Runtime 状态保守标记，文档存在 ≠ 应用已获权限。
+> **证据分级（四级制，权威）**：统一使用 `OFFICIAL_PRIMARY_SOURCE_VERIFIED` / `OFFICIAL_REFERENCE_INDEXED` / `SEARCH_RESULT_ONLY` / `NOT_VERIFIED`。搜索引擎摘要（含官方域名摘要）统一为 `SEARCH_RESULT_ONLY`，**不得作为官方原文核验证据**。本环境官方页面直连不可用，当前 `OFFICIAL_PRIMARY_SOURCE_VERIFIED` 为 0 项。旧 A/B/C 分级已全部退役，正文不再使用；历史映射（仅供阅读理解旧审计报告）：旧 A→`SEARCH_RESULT_ONLY`，旧 B→`OFFICIAL_REFERENCE_INDEXED`，旧 C→`SEARCH_RESULT_ONLY`（禁用于实现）。所有平台 Runtime 状态保守标记，文档存在 ≠ 应用已获权限，应用获批 ≠ 具体权限获批。
 
 ---
 
@@ -37,7 +37,7 @@ OAuth · 发布 · 定时发布 · 发布回查 · 评论读取 · 评论回复 
 
 ## 2. YouTube（Data API v3 / Analytics API）
 
-证据等级 A（官方文档摘要已核）。
+证据等级：`SEARCH_RESULT_ONLY`（官方文档搜索摘要；未做原文直连核验，不作官方原文核验证据）。
 
 | 能力 | 官方 API 存在性 | Social Runtime | 依据 / 限制 |
 |---|---|---|---|
@@ -61,7 +61,7 @@ OAuth · 发布 · 定时发布 · 发布回查 · 评论读取 · 评论回复 
 
 ## 3. Instagram（Platform API / Graph API）
 
-证据等级 A。存在三种 API 设置（统一登录 / Instagram 登录 / Facebook 登录），主机、口令、账号 ID、可用字段**不可互换**。
+证据等级：`SEARCH_RESULT_ONLY`（官方文档搜索摘要，未直连核验）。存在三种 API 设置（统一登录 / Instagram 登录 / Facebook 登录），主机、口令、账号 ID、可用字段**不可互换**。
 
 | 能力 | 官方 API 存在性 | Social Runtime | 依据 / 限制 |
 |---|---|---|---|
@@ -88,7 +88,7 @@ OAuth · 发布 · 定时发布 · 发布回查 · 评论读取 · 评论回复 
 
 ## 4. Facebook Pages
 
-证据等级 A。
+证据等级：`SEARCH_RESULT_ONLY`（官方文档搜索摘要，未直连核验，不作官方原文核验证据）。
 
 | 能力 | 官方 API 存在性 | Social Runtime | 依据 / 限制 |
 |---|---|---|---|
@@ -110,7 +110,7 @@ OAuth · 发布 · 定时发布 · 发布回查 · 评论读取 · 评论回复 
 
 ## 5. TikTok（Content Posting API v2 / Display API）
 
-证据等级 B/C（官方 URL 已知但未直接核验；二手交叉线索）。**所有 Runtime 状态保守标记。**
+证据等级：`SEARCH_RESULT_ONLY` / `NOT_VERIFIED`（官方 URL 已知但未直连核验，二手交叉线索）。**所有 Runtime 状态保守标记。**
 
 | 能力 | 官方 API 存在性 | Social Runtime | 依据 / 限制 |
 |---|---|---|---|
