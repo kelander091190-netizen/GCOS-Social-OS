@@ -159,7 +159,7 @@
 | 交付信息定稿 | `6840d8e1a13f4edf4aa48ef60447f049078a4855bdd2084024a133f287b1cd09` | 最终报告补充 GitHub 信息 |
 | 第一轮审计修复 | `235919b`（完整 SHA 见审计修复报告） | 07 项 P1/P2 审计问题修复 |
 | 审计修复收尾 | `4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2` | 本轮之前的目标分支 HEAD |
-| 本轮最终修复 HEAD | **见本轮最终修复报告与 PR #1** | 本任务最新提交 |
+| 本轮最终修复 HEAD | `5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16` | 本轮最终修复 commit（完整 SHA） |
 
 | 项 | 值 |
 |---|---|
@@ -168,7 +168,7 @@
 | 基线分支 | `main`（`f99ee66c...`） |
 | PR | #1 — open，未合并 |
 | PR 文件变更（本轮提交前基线） | changed_files=45, added=45, modified=0, deleted=0 |
-| 最新完整 SHA / 最终变更数 | 以 `SOC-0.1_FINAL_REMEDIATION_REPORT.md` 与 `SOC-0.1_FINAL_ACCEPTANCE_EVIDENCE.md` 为准（提交后回填） |
+| 最新完整 SHA / 最终变更数 | 修复 commit `5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16`；最终 PR 状态以 GitHub API 为准（见验收证据 §3） |
 
 ---
 
