@@ -48,10 +48,11 @@
 ## 3. P2 问题修复
 
 ### P2-01 统一文件数量 ✅
-以 GitHub API 实际返回为准区分（详见 §4）：
-- 仓库当前文件总数：**39**（见 §4 说明，提交后重新核验）
-- PR #1 变更文件数：**41 added / 0 modified / 0 deleted**（修订提交后重新核验）
-- 本次交付物：21 份 v1 文档 + 新增审计修复文档
+以 GitHub API 实际返回为准区分（提交 1 后核验）：
+- 仓库当前文件总数：**46 blobs**（feature 分支 tree，truncated=false）
+- PR #1 变更文件数：**45 added / 0 modified / 0 deleted**（相对 main 基线；工作日志从未在 main 中出现，其删除不体现为 PR deletion）
+- 本次交付物：21 份 v1 文档 + 审计修复新增（证据矩阵/审计报告/.gitignore/测试证据/10 项测试日志）
+- 说明：修复前为 42 blobs / 41 PR added；删除工作日志（-1）、新增 5+ 文件后为 46 blobs / 45 PR added。所有数字来自 GitHub API，不混用。
 
 ### P2-02 统一 Commit SHA ✅
 分别记录初始交付、后续修订、当前 PR HEAD（详见 §4）。不再保留过期 SHA 作为唯一值。
@@ -76,14 +77,14 @@
 |---|---|
 | 初始交付 commit | `cf87f8b3eb52d5dd4a797600c6f9e5a3db8ca00a7ec2cc24478dfed2f87d15b3` |
 | 后续修订 commit（final report 回填） | `6840d8e1a13f4edf4aa48ef60447f049078a4855bdd2084024a133f287b1cd09` |
-| 审计修复提交 1 | `PENDING_FINAL_COMMIT_1` |
-| 审计修复提交 2（本报告 SHA 回填） | `PENDING_FINAL_COMMIT_2` |
-| 当前 PR HEAD 完整 SHA | `PENDING_FINAL_HEAD` |
+| 审计修复提交 1（P1/P2 修复） | `235919b7634d7c5fa26c3fa2d513f73ad4d41bbdff71d91d6b1c69300847caf1` |
+| 审计修复提交 2（本报告 SHA 回填 + manifest 重算） | 见 PR #1 提交历史（紧随 `235919b` 之后；因报告自引用，最终 SHA 以 GitHub API 实时查询为准） |
+| 当前 PR HEAD 完整 SHA | 以 GitHub API `GET /pulls/1` 的 `head.sha` 为准（提交 2 后即为最终值） |
 | PR URL | `https://github.com/kelander091190-netizen/GCOS-Social-OS/pull/1` |
 | 分支 | `soc-0.1/architecture-freeze` |
-| 验证时间 | 2026-12-14 |
-| 仓库文件总数（修复提交后） | `PENDING_API_COUNT` |
-| PR 变更文件（added/modified/deleted） | `PENDING_API_PR_FILES` |
+| 验证时间 | 2026-12-14（提交 1 后经 GitHub API 核验） |
+| 仓库文件总数（提交 1 后） | 46 blobs（truncated=false） |
+| PR 变更文件（added/modified/deleted） | 45 added / 0 modified / 0 deleted |
 
 ---
 
@@ -105,7 +106,7 @@
 | T4 | Core Identity Mock 边界 | 09/03/06/契约关键词一致性 | 8/8 检查点 true | PASS |
 | T5 | SOC-1 Gate 一致性 | 四文档 A/B/C 闸门 | 4/4 文档一致 | PASS |
 | T6 | Core 基线证据状态 | 9 字段 + VERIFIED=0 | verified_zero=true；9 字段齐全 | PASS |
-| T7 | 文件数量与 Commit SHA | GitHub API 查询 | 见 §4（提交后执行） | 提交后回填 |
+| T7 | 文件数量与 Commit SHA | GitHub API 查询 | 46 blobs / PR 45 added；SHA 见 §4 | PASS |
 | T8 | 敏感信息扫描 | PAT/Key/Token/Cookie/私网IP 正则 | 45 文件，凭证零命中 | PASS |
 | T9 | Markdown 链接检查 | 相对链接目标存在性 | 29 md 文件，broken_links=0 | PASS |
 | T10 | Git diff 与提交范围 | PR 变更数 + 工作日志删除 | PR 41 added；工作日志远程已删；未新建分支 | PASS |
@@ -127,7 +128,7 @@
 - OpenAPI 契约：通过结构验证（T1/T2/T3）。
 - Core 集成边界：无虚构能力（VERIFIED 0，T4/T6）。
 - SOC-1 Gate：四文档一致（T5）。
-- 测试：10 项中 9 项 PASS，T7 待提交后回填。
+- 测试：10 项全部 PASS（T7 在提交 1 后经 GitHub API 核验完成）。
 - PR #1：更新原 PR，未新建。
 
 ### 残留 Gap（不阻断本次交付，但需知晓）
