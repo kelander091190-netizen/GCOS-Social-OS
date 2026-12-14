@@ -1,5 +1,4 @@
-python: scan all docs/**/*.md for NOT_AUTHORIZED / Gate A|B|C / BLOCKED_EXTERNAL / BLOCKED_AUTH
-[exit=0]
+scan docs/**/*.md for gate markers
 docs\01-baseline\CORE_BASELINE_EVIDENCE_MATRIX.md:8:| 状态枚举 | `VERIFIED` / `PARTIALLY_VERIFIED` / `NOT_VERIFIED` / `UNKNOWN` / `BLOCKED_EXTERNAL` / `BLOCKED_AUTH` |
 docs\01-baseline\CORE_BASELINE_EVIDENCE_MATRIX.md:20:| `BLOCKED_EXTERNAL` | 依赖外部平台/审核 | 用于平台能力，非 Core 基线 |
 docs\01-baseline\CORE_BASELINE_EVIDENCE_MATRIX.md:21:| `BLOCKED_AUTH` | 需要授权才能核验 | Core 私有仓库/数据库访问 |
@@ -48,3 +47,6 @@ docs\architecture\social-os\v1\SOC-0.1_FINAL_DELIVERY_REPORT.md:138:**准入状�
 docs\architecture\social-os\v1\SOC-0.1_FINAL_DELIVERY_REPORT.md:142:- **A 可独立开发（Mock-only）**：领域模型、Workspace/Creator、内容、AI/媒体 Adapter、发布状态机、互动、Analytics、Growth Page 适配层、CRM、Growth Intelligence、队列——授权后可用明确标记的 Mock 推进。
 docs\architecture\social-os\v1\SOC-0.1_FINAL_DELIVERY_REPORT.md:146:统一规则：A 类与 B 类接口定义可在授权后独立推进；真实 Core 集成（B 类实现）与 C 类受各自 Gate 限制。此分类不等于启动授权。
 docs\architecture\social-os\v1\SOC-0.1_FINAL_DELIVERY_REPORT.md:178:- 所有外部 Provider / 平台能力均按 Mock/Sandbox/NOT_APPROVED/BLOCKED_EXTERNAL 标记。
+docs\architecture\social-os\v1\SOC-0.1_FINAL_REMEDIATION_REPORT.md:56:| SOC-1 未决设计事项 / 启动授权 | 属产品决策，非本任务授权范围 | `SOC-1_STATUS: NOT_AUTHORIZED` |
+docs\architecture\social-os\v1\SOC-0.1_FINAL_REMEDIATION_REPORT.md:133:**是，`SOC-1_STATUS: NOT_AUTHORIZED`。** 本任务不启动 SOC-1、不授予启动权限。SOC-1 须经 ChatGPT 独立复审 + 产品负责人明确批准，且仅可基于明确标记的 Mock Adapter 开发，不接 Core 生产。三类能力闸门（A 可独立开发 / B 等待 Core 契约
+docs\architecture\social-os\v1\SOC-0.1_FINAL_TEST_RESULTS.md:57:- 输出摘要：跨 27 份 md 扫描，`NOT_AUTHORIZED`、`A 类/B 类/C 类`、`BLOCKED_EXTERNAL`、`BLOCKED_AUTH` 均存在且表述统一

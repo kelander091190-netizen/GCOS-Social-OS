@@ -1,3 +1,2 @@
-python: scan all .md files for relative links and verify targets exist
-md_files=29
-broken_links=0
+scan all .md relative links
+md_files=34 broken_links=0

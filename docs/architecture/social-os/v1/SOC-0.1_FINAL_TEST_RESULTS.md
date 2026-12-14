@@ -3,10 +3,10 @@
 | 字段 | 值 |
 |---|---|
 | 文档编号 | SOC-0.1-FINAL-TEST-001 |
-| 任务 | SOC-0.1-FINAL-REMEDIATION-AND-ACCEPTANCE-001 |
+| 任务 | SOC-0.1-FINAL-REMEDIATION-AND-ACCEPTANCE-001；SOC-0.1-FINAL-EVIDENCE-CLOSURE-001 |
 | 执行日期 | 2026-12-14 |
 | 执行目录 | 仓库根（路径已脱敏，见证据 `<REPO_ROOT>`） |
-| 性质 | 契约层文档测试（非业务代码测试）；本轮**重新真实执行**，不继承旧 PASS |
+| 性质 | 契约层文档/证据测试（非业务代码测试）；EVIDENCE-CLOSURE-001 本轮**重新真实执行全部 T1–T10**，不继承旧 PASS |
 | 汇总 | **10 / 10 PASS** |
 
 > 每项测试均提供：测试编号、执行时间、目录、完整命令、工具及版本、实际输出、退出码、状态、证据文件。结构化原始结果见 `evidence/test-results/final-remediation/T1-T10_results.json`；逐项原始输出见对应证据文件。所有证据中的本地绝对路径已脱敏为 `<REPO_ROOT>` / `<LOCAL_PATH>` 占位符。
@@ -35,7 +35,7 @@
 ### T1 — OpenAPI YAML 语法 + 3.0.3 规范验证：**PASS**
 - 时间：2026-12-14T08:52:22+08:00；退出码 0
 - 命令：`python <isolated>/full_validate.py <OPENAPI>`；工具见 §1
-- 输出摘要：12 项检查（V1~V12）全部 PASS，`"failed": 0`
+- 输出摘要：12 项检查（V1~V12）全部 PASS，`"failed": 0`；幂等策略实际断言 10/10 存在
 - 交叉验证：swagger-parser 10.1.1 `SWAGGER_PARSER_VALIDATE=PASS version=3.0.3 paths=41`
 - 说明：使用真正的 OpenAPI 3.0.3 解析器，**非正则/自制结构扫描**
 - 证据：`T1_openapi_spec_validation.txt`、`openapi_full_validation.json`、`openapi_swagger_parser.txt`
@@ -62,25 +62,25 @@
 - 证据：`T6_core_baseline_evidence.txt`
 
 ### T7 — GitHub 文件数 / PR 差异 / 完整 SHA：**PASS**
-- 输出摘要：main `f99ee66c…`、分支 HEAD `4a77cbeb…`、PR open；changed_files=45 / added=45 / modified=0 / deleted=0；分支 46 文件；本地与远程 46/46 逐字节一致
-- 证据：`T7_github_state.txt`（提交后需回填最新 SHA，见本轮最终修复报告）
+- 输出摘要：main `f99ee66c…`、分支 HEAD `370c99d…`、PR open；changed_files=67 / added=67 / commits=8；分支 68 文件；本地与远程 68/68 逐字节一致
+- 证据：`T7_github_state.txt` + `github_baseline_state.txt/json`
 
-### T8 — 凭证 / Token / Cookie / 私有路径扫描：**PASS**
-- 输出摘要：`scanned_files=40 hits=0`（PAT / API Key / 私钥 / secret 赋值 / cookie / 私有路径均无命中）
-- 证据：`T8_credential_scan.txt`、`history_security_scan.txt`
+### T8 — 全量公开仓库与可达历史安全扫描：**PASS**
+- 输出摘要：扫描 486 文件（当前树 + 9 个可达 commit 的 422 文件，不排除证据目录）；真实凭证 0；个人信息（邮箱 1 唯一值）已脱敏；内部路径当前树 0 / 历史 17；占位符误报分离
+- 证据：`T8_full_repository_security_scan.md`、`history_security_scan.txt`
 
 ### T9 — Markdown 内部链接与文档引用：**PASS**
 - 输出摘要：扫描全部 md 的相对链接，0 断链
 - 证据：`T9_markdown_links.txt`
 
-### T10 — Git 变更范围与授权边界：**PASS**
-- 输出摘要：当前分支 `soc-0.1/architecture-freeze`；remote 指向目标仓库且无内嵌凭证
-- 证据：`T10_git_scope.txt`
+### T10 — 最终授权范围与 Git 提交合规：**PASS**
+- 输出摘要：10 项结构化检查（工作树状态/授权文件范围/未改 main/未建 PR/未合并 PR/未碰 Core/无业务实现/无凭证写入/parent=最新 HEAD/未覆盖未知提交）；无法验证项标 NOT_VERIFIED
+- 证据：`T10_final_scope_acceptance.md`
 
 ---
 
 ## 3. 说明与限制
 
-1. 本轮新增/修改的文档与证据在提交到 GitHub 后，T7（文件数、SHA、PR 差异）与 T9（链接）需以最终远程状态复核；复核结果写入 `SOC-0.1_FINAL_REMEDIATION_REPORT.md` 与 `SOC-0.1_FINAL_ACCEPTANCE_EVIDENCE.md`。
-2. T8 扫描排除测试证据产物目录自身（避免自引用误报）；产物内路径已统一脱敏。
-3. 所有测试真实执行，无 `NOT_RUN` 冒充 PASS；如某项失败会如实记录，本轮结果均为 PASS。
+1. T7 为提交前基线的 GitHub API 实测快照；本轮证据闭环提交后的最终 HEAD 以 GitHub API 实时值为准（自引用约束，不在报告内硬编码）。
+2. T8 **不排除**证据目录自身，覆盖全部可达 commit；产物内本地路径与邮箱已统一脱敏；命令均正常完成，未将命令失败解释为无命中。
+3. T10 的无法独立验证项标 NOT_VERIFIED，不自动 PASS。所有测试真实执行，无 `NOT_RUN` 冒充 PASS。

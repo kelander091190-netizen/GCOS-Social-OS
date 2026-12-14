@@ -1,5 +1,4 @@
-python: scan 4 files for AWAITING_INTEGRATION_CONTRACT / MockIdentityAdapter / 禁止解码 / 不伪造
-[exit=0]
+scan 4 files for identity-boundary markers
 docs\architecture\social-os\v1\09_SECURITY_AND_IDENTITY.md:27:5. 开发阶段使用 `MockIdentityAdapter`（明确标注），所有身份判定来自该 Mock，不接触 Core 生产会话。
 docs\architecture\social-os\v1\09_SECURITY_AND_IDENTITY.md:30:以上边界在 `03_SYSTEM_ARCHITECTURE.md`、`06_OPENAPI.yaml`（`securitySchemes.coreSessionCookie` 与 `AWAITING_INTEGRATION_CONTRACT`）、`docs/02-contracts/GCOS_SOCIAL_INTEGR
 docs\architecture\social-os\v1\09_SECURITY_AND_IDENTITY.md:40:| 验证会话或身份凭证 | 校验 gcos_session / 未来 M2M | AWAITING_INTEGRATION_CONTRACT |

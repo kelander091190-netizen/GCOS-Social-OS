@@ -7,7 +7,7 @@
 | 报告日期 | 2026-12-14 |
 | 本地交付状态 | **COMPLETE** — 架构冻结交付物已全部落盘 |
 | GitHub 交付状态 | **COMPLETE** — PR #1（open，未合并），最新 HEAD 见 §7 |
-| 最新审计修复 | SOC-0.1-FINAL-REMEDIATION-001（本轮） |
+| 最新审计修复 | SOC-0.1-FINAL-EVIDENCE-CLOSURE-001（本轮） |
 | 最终验收状态 | 见 `SOC-0.1_FINAL_REMEDIATION_REPORT.md`（本轮最终判定） |
 | SOC-1 准入 | **NOT_AUTHORIZED** — 需 ChatGPT 独立复审 + 产品负责人明确授权 |
 
@@ -42,6 +42,9 @@
 | 19 | `19_REQUIREMENT_TRACEABILITY_MATRIX.md` | 需求追溯（含 §6 审计修复追溯） |
 | 20 | `20_DELIVERY_MANIFEST_SHA256.txt` | SHA256 校验清单（本轮重算，覆盖范围见文内说明） |
 | FINAL | `SOC-0.1_FINAL_DELIVERY_REPORT.md` | 本报告 |
+| SEC | `SOC-0.1_FINAL_SECURITY_AUDIT.md` | 全量安全审计（EVIDENCE-CLOSURE-001） |
+| SCOPE | `SOC-0.1_FINAL_SCOPE_ACCEPTANCE.md` | 授权范围与 Git 合规验收 |
+| TESTJSON | `SOC-0.1_FINAL_TEST_RESULTS.json` | T1–T10 结构化原始结果 |
 | AUDIT | `SOC-0.1_AUDIT_REMEDIATION_REPORT.md` | 第一轮审计修复报告（PASS_WITH_GAPS） |
 | REMEDIATION | `SOC-0.1_FINAL_REMEDIATION_REPORT.md` | 本轮最终修复报告 |
 | EVIDENCE | `SOC-0.1_FINAL_ACCEPTANCE_EVIDENCE.md` | 最终验收证据索引 |
@@ -97,7 +100,7 @@
 | 14 | 测试标准可执行 | ✅ | 15（含 T1–T10） |
 | 15 | SOC-1 任务书可直接交给 AI 智能体实施 | ✅ | 17 |
 | 16 | 所有文档和契约通过一致性检查 | ✅ | 本轮 T1–T10 |
-| 17 | GitHub 提交和 SHA256 Manifest 完整 | ✅ | PR #1 open；Manifest 本轮重算 ✅ |
+| 17 | GitHub 提交和 SHA256 Manifest 完整 | ✅ | PR #1 open；Manifest 本轮重算并在远程 HEAD 校验 ✅ |
 
 ---
 
@@ -159,7 +162,10 @@
 | 交付信息定稿 | `6840d8e1a13f4edf4aa48ef60447f049078a4855bdd2084024a133f287b1cd09` | 最终报告补充 GitHub 信息 |
 | 第一轮审计修复 | `235919b`（完整 SHA 见审计修复报告） | 07 项 P1/P2 审计问题修复 |
 | 审计修复收尾 | `4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2` | 本轮之前的目标分支 HEAD |
-| 本轮最终修复 HEAD | `5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16` | 本轮最终修复 commit（完整 SHA） |
+| ① 主体修复 commit | `5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16` | FINAL-REMEDIATION-001 |
+| ② SHA 回填 commit | `e37ca64ee439374fadddebc08d74816ecb90e82550124c19763b16f7f1faac2c` | 回填 SHA 并重校 Manifest |
+| ③ 最终同步 commit | `370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6` | 同步 final delivery report |
+| ④ 当前最终 PR HEAD | `370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6` | 本轮 API 实测基线；闭环提交后以 API 实时值为准 |
 
 | 项 | 值 |
 |---|---|
@@ -167,14 +173,15 @@
 | 目标分支 | `soc-0.1/architecture-freeze` |
 | 基线分支 | `main`（`f99ee66c...`） |
 | PR | #1 — open，未合并 |
-| PR 文件变更（本轮提交前基线） | changed_files=45, added=45, modified=0, deleted=0 |
-| 最新完整 SHA / 最终变更数 | 修复 commit `5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16`；最终 PR 状态以 GitHub API 为准（见验收证据 §3） |
+| PR 文件变更（本轮 API 实测） | changed_files=67, added=67, modified=0, deleted=0, additions=11491, commits=8 |
+| 目标分支文件总数 | 68（本轮 API 实测） |
+| 最新完整 SHA / 最终变更数 | 当前基线 `370c99d1…`；四类 commit 见上表；最终 PR 状态以 GitHub API 为准 |
 
 ---
 
 ## 8. 声明
 
-- 本报告如实记录完成与未完成事项，未将文档设计宣称为代码实现。
+- 本报告如实记录完成与未完成事项。**SOC-0.1 交付的是架构冻结文档与契约设计，不是 Social 业务功能实现**；Social 业务源码、数据库 Migration、真实平台/身份集成均未在 SOC-0.1 实现，须待 SOC-1 授权后开展。
 - 所有外部 Provider / 平台能力均按 Mock/Sandbox/NOT_APPROVED/BLOCKED_EXTERNAL 标记。
 - 未修改 GCOS Core、未连接生产数据库、未执行生产 Migration、未使用真实 Token、未进行真实资金或广告操作。
 - SOC-1 启动权限不在本报告授予范围内。

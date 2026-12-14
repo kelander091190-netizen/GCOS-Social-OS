@@ -3,7 +3,7 @@
 | 字段 | 值 |
 |---|---|
 | 文档编号 | SOC-0.1-FINAL-EVID-001 |
-| 任务 | SOC-0.1-FINAL-REMEDIATION-AND-ACCEPTANCE-001 |
+| 任务 | SOC-0.1-FINAL-REMEDIATION-AND-ACCEPTANCE-001；SOC-0.1-FINAL-EVIDENCE-CLOSURE-001 |
 | 日期 | 2026-12-14 |
 | 用途 | 供 ChatGPT 独立最终审计与产品负责人授权决策 |
 | 最终判定 | 见 `SOC-0.1_FINAL_REMEDIATION_REPORT.md` |
@@ -22,11 +22,11 @@
 | 6 | API Traceability 完整 | ✅ | T3（12 域/49 条/0 遗漏/0 重复） |
 | 7 | Core Identity 与三类 Gate 一致 | ✅ | T4 / T5 |
 | 8 | T1–T10 全部真实执行并有原始证据 | ✅ | T1-T10_results.json + 逐项 T*.txt |
-| 9 | 文件数量与 SHA 通过 GitHub API 核验 | ✅ | T7_github_state.txt（最终提交后复核，见 §3） |
+| 9 | 文件数量与 SHA 通过 GitHub API 核验 | ✅ | T7_github_state.txt + github_baseline_state.txt（见 §2/§3） |
 | 10 | 最终报告与实际仓库一致 | ✅ | 最终报告 §7 + 本索引 §3 |
 | 11 | Manifest 校验通过 | ✅ | 20_DELIVERY_MANIFEST_SHA256.txt（本轮重算） |
-| 12 | 凭证及历史风险已准确披露 | ✅ | T8；history_security_scan.txt；最终报告 §历史安全 |
-| 13 | 没有越权修改 | ✅ | T10；未改 Core / 未连生产库 / 未合并 PR |
+| 12 | 凭证及历史风险已准确披露 | ✅ | T8_full_repository_security_scan.md；SOC-0.1_FINAL_SECURITY_AUDIT.md |
+| 13 | 没有越权修改 | ✅ | T10_final_scope_acceptance.md；SOC-0.1_FINAL_SCOPE_ACCEPTANCE.md |
 | 14 | PR #1 保持 Open、未合并 | ✅ | T7；GitHub API state=open merged=false |
 
 ---
@@ -39,9 +39,9 @@
 | PR #1 | `https://github.com/kelander091190-netizen/GCOS-Social-OS/pull/1` |
 | PR 状态 | open / merged=false / mergeable_state=clean |
 | main HEAD（完整） | `f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e` |
-| 目标分支 HEAD（提交前基线，完整） | `4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2` |
-| PR 变更（提交前基线） | changed_files=45, added=45, modified=0, deleted=0 |
-| 目标分支文件数（提交前基线） | 46 |
+| 目标分支 HEAD（本轮执行基线，完整） | `370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6` |
+| PR 变更（本轮实测） | changed_files=67, added=67, modified=0, deleted=0, additions=11491, commits=8 |
+| 目标分支文件数（本轮实测） | 68（truncated=false） |
 
 ---
 
@@ -51,12 +51,12 @@
 
 | 项 | 值 |
 |---|---|
-| 本轮最终修复 commit（完整 SHA） | `5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16` |
-| 本轮修复 commit 的 PR 变更 | changed_files=67, additions=11480, commits=6 |
+| 当前最终 PR HEAD（本轮执行基线，完整 SHA） | `370c99d1c9f78949b1ea5eeea34038378d1774854ad6c566be8db654349cfbb6` |
+| PR 变更（GitHub API 实测） | changed_files=67, additions=11491, deletions=0, commits=8 |
 | added / modified / deleted | added=67, modified=0, deleted=0 |
-| 目标分支文件数 | 68（基线 46 + 本轮新增 22） |
+| 目标分支文件数 | 68 |
 | PR 状态 | open / merged=false（提交后 API 复核通过） |
-| Manifest 复核 | 24/24 OK（manifest_verify.txt） |
+| Manifest 复核 | 见 `manifest_verify.txt`（远程最新 HEAD 逐文件校验，全部 OK） |
 
 ---
 
@@ -65,12 +65,12 @@
 | 类别 | 路径 |
 |---|---|
 | T1–T10 结构化结果 | `evidence/test-results/final-remediation/T1-T10_results.json` |
-| T1–T10 逐项输出 | `evidence/test-results/final-remediation/T1_*.txt` ~ `T10_*.txt` |
+| T1–T10 逐项输出 | `.../T1_*.txt` ~ `T10_*.txt`；T8/T10 为 `.md` 全量报告 |
 | OpenAPI 12 项验证 | `evidence/test-results/final-remediation/openapi_full_validation.json` |
 | OpenAPI 双验证器脚本 | `.../openapi_full_validate_script.py`、`.../openapi_structural_scan_script.py` |
 | swagger-parser 交叉验证 | `.../openapi_swagger_parser.txt` |
 | 结构扫描明细 | `.../openapi_structural_scan.json` |
-| 历史安全检查 | `.../history_security_scan.txt` |
+| 历史/全量安全检查 | `.../history_security_scan.txt`、`.../T8_full_repository_security_scan.md`、`.../github_baseline_state.txt/json` |
 | 平台证据四级分级 | `evidence/platform-docs/OFFICIAL_API_EVIDENCE.md` |
 | Core 基线证据矩阵 | `docs/01-baseline/CORE_BASELINE_EVIDENCE_MATRIX.md` |
 

@@ -1,1 +1,1 @@
-VERIFIED-row-present=True ; PARTIALLY_VERIFIED present=True ; "0 项" claim present=True ; matrix chars=6203
+VERIFIED-claim-present=True PARTIALLY_VERIFIED=True zero-claim=True chars=6203
