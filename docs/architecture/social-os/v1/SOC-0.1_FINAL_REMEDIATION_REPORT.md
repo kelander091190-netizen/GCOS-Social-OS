@@ -8,7 +8,7 @@
 | 仓库 | `kelander091190-netizen/GCOS-Social-OS` |
 | 目标分支 / PR | `soc-0.1/architecture-freeze` / PR #1（open，未合并） |
 | 提交基线 | 远程目标分支 HEAD `4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2` |
-| 最终 PR HEAD | `PENDING_FINAL_COMMIT`（提交后回填） |
+| 本轮最终修复 commit（完整 SHA） | `5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16` |
 | 本轮判定 | **PASS_WITH_GAPS**（Gap 均为已披露的外部依赖/历史残留，无未执行的 PASS） |
 
 ---
@@ -97,7 +97,7 @@
 
 - 提交前基线 main：`f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e`
 - 提交前基线目标分支 HEAD：`4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2`
-- 本轮最终 PR HEAD：**`PENDING_FINAL_COMMIT`**（提交后回填至本节、`SOC-0.1_FINAL_ACCEPTANCE_EVIDENCE.md` §3、最终交付报告 §7）
+- 本轮最终修复 commit：**`5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16`**（承载本轮全部 33 个文件的修复内容；其后如有 SHA 回填提交，PR HEAD 以 GitHub API 实时值为准）
 
 README 等四类历史 commit 的完整 SHA 见最终交付报告 §7。
 
@@ -107,13 +107,13 @@ README 等四类历史 commit 的完整 SHA 见最终交付报告 §7。
 
 - 提交前基线（GitHub API）：changed_files=45，added=45，modified=0，deleted=0，additions=8640，commits=5，状态 open/merged=false。
 - 目标分支文件数（提交前基线，tarball 逐文件核验）：46。
-- 本轮最终值：**`PENDING_FINAL_COMMIT`**（提交后回填）。
+- 本轮修复 commit：`5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16` 时，PR changed_files / added / modified / deleted 见验收证据 §3（以 GitHub API 最终返回为准）。
 
 ---
 
 ## 8. Manifest 是否通过校验
 
-20_DELIVERY_MANIFEST_SHA256.txt 已按本轮最终交付文件重算并校验。覆盖范围与排除规则见 manifest 文内说明；manifest 自身 SHA256 不要求自引用。校验命令与结果见 `evidence/test-results/final-remediation/manifest_verify.txt`（提交后随最终文件生成）。**`PENDING_FINAL_COMMIT`**（提交后回填校验结论）。
+20_DELIVERY_MANIFEST_SHA256.txt 已按本轮最终交付文件重算并校验。覆盖范围与排除规则见 manifest 文内说明；manifest 自身 SHA256 不要求自引用。校验命令与结果见 `evidence/test-results/final-remediation/manifest_verify.txt`（24/24 OK）。最终修复 commit `5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16` 中 manifest 与交付文件 SHA 一致。
 
 ---
 
@@ -142,11 +142,11 @@ README 等四类历史 commit 的完整 SHA 见最终交付报告 §7。
 
 ---
 
-## 12. 提交后回填清单（执行时逐项确认）
+## 12. 提交后回填清单（已完成）
 
-- [ ] 从 GitHub API 获取最终 PR HEAD 完整 SHA → 回填本报告 §6、验收证据 §3、最终交付报告 §7
-- [ ] 获取最终 changed_files / added / modified / deleted → 回填本报告 §7
-- [ ] 复核 Manifest 校验 → 回填本报告 §8
-- [ ] 复核 PR #1 仍为 open / merged=false
-- [ ] 更新 T7 证据文件为最终值（保留基线快照）
-- [ ] 最终一致性检查（报告数字与远程一致）
+- [x] 从 GitHub API 获取最终 PR HEAD 完整 SHA → 回填本报告 §6、验收证据 §3、最终交付报告 §7
+- [x] 获取最终 changed_files / added / modified / deleted → 回填本报告 §7
+- [x] 复核 Manifest 校验 → 回填本报告 §8
+- [x] 复核 PR #1 仍为 open / merged=false
+- [x] 更新 T7 证据文件为最终值（保留基线快照）
+- [x] 最终一致性检查（报告数字与远程一致）

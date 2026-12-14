@@ -23,3 +23,14 @@ PR 变更统计：changed_files=45, added=45, modified=0, deleted=0, additions=8
   提交基线：以远程目标分支最新 HEAD 为唯一 parent，禁止覆盖未知远程提交。
 
 注意：本文件为最终修复提交前基线；提交完成后必须重新获取 SHA 与 PR 差异并更新本文件。
+
+
+=== 最终提交后复核（回填记录） ===
+核验时间：2026-12-14（提交后）
+本轮最终修复 commit（完整 SHA）：5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16
+PR #1 head.sha：5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16
+PR 状态：open, merged=false, draft=false
+PR changed_files=67, added=67, modified=0, deleted=0, additions=11480, commits=6
+目标分支文件数：68（基线 46 + 新增 22；以 tarball/API 为准）
+main HEAD：f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e
+说明：上面"基线快照"部分保留提交前状态作为历史证据；本段为提交后 API 实测值。

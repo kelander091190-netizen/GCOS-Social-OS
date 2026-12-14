@@ -51,12 +51,12 @@
 
 | 项 | 值 |
 |---|---|
-| 最终 PR HEAD（完整 SHA） | `PENDING_FINAL_COMMIT` |
-| 最终 changed_files | `PENDING_FINAL_COMMIT` |
-| 最终 added / modified / deleted | `PENDING_FINAL_COMMIT` |
-| 最终目标分支文件数 | `PENDING_FINAL_COMMIT` |
-| 最终 PR 状态 | `PENDING_FINAL_COMMIT` |
-| Manifest 复核 | `PENDING_FINAL_COMMIT` |
+| 本轮最终修复 commit（完整 SHA） | `5a8ad1af498abeb688882c3e778e47c2a3d70128c71001f4060d8bfdcf82ad16` |
+| 本轮修复 commit 的 PR 变更 | changed_files=67, additions=11480, commits=6 |
+| added / modified / deleted | added=67, modified=0, deleted=0 |
+| 目标分支文件数 | 68（基线 46 + 本轮新增 22） |
+| PR 状态 | open / merged=false（提交后 API 复核通过） |
+| Manifest 复核 | 24/24 OK（manifest_verify.txt） |
 
 ---
 
