@@ -1,0 +1,720 @@
+openapi: 3.0.3
+info:
+  title: GCOS Social OS API
+  version: 0.1.0-soc01-draft
+  description: |
+    SOC-0.1 架构冻结草案 API 契约（PROPOSED，待独立审计）。
+
+    统一约定：
+    - 所有路径以 /api/v1/social 为基准前缀。
+    - 身份与租户上下文由 Core Identity Adapter 注入，禁止信任客户端传入的 tenant_id/workspace_id。
+    - 所有写操作支持幂等：通过 Idempotency-Key 头（见 components.parameters）。
+    - 所有响应带 X-Request-Id；错误结构见 ApiError。
+    - workspace_id 在路径中体现时，服务端必须校验成员归属与权限。
+    - 令牌不出现在 URL 查询参数，不入 localStorage。
+    - 目标技术方案，不代表当前已有实现。
+  x-status: PROPOSED
+  x-prd: Master Architecture v1.0 第 14 部分
+
+servers:
+  - url: /api/v1/social
+    description: 同源网关下的 Social API（规避 Core CORS 缺失风险）
+
+security:
+  - coreSessionCookie: []
+
+tags:
+  - name: Workspace
+  - name: Connection
+  - name: Content
+  - name: AI
+  - name: Media
+  - name: Publishing
+  - name: Engagement
+  - name: Analytics
+  - name: GrowthPage
+  - name: CRM
+  - name: Ads
+  - name: Insights
+  - name: Audit
+
+components:
+  securitySchemes:
+    coreSessionCookie:
+      type: apiKey
+      in: cookie
+      name: gcos_session
+      description: |
+        Core 不透明会话 Cookie，由 Core Identity Adapter 验证（Master Architecture 15.1）。
+        Core 无正式 M2M/Token 验证端点，禁止伪造验证；见 09/16 Gap。
+      x-core-dependency: AWAITING_INTEGRATION_CONTRACT
+
+  parameters:
+    WorkspaceId:
+      name: workspaceId
+      in: path
+      required: true
+      schema: { type: string, format: ulid }
+      description: 服务端校验 workspace 归属，不信任客户端声称的租户
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema: { type: string }
+      description: 写操作幂等键；同一键重复请求返回首次结果
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      schema: { type: string }
+      description: 请求追踪 ID（correlation_id）
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema: { type: string }
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  responses:
+    BadRequest:
+      description: DTO 校验失败或无权限（不泄露内部细节）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Forbidden:
+      description: 权限不足 / 资源不属于当前 workspace
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: 资源不存在（不区分不存在与无权）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Conflict:
+      description: 状态冲突 / 幂等键重复且 payload 不一致
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    TooMany:
+      description: 限流
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+
+  schemas:
+    ApiError:
+      type: object
+      required: [code, message, trace_id]
+      properties:
+        code: { type: string, example: SOCIAL_CONTENT_EDIT_DENIED }
+        message: { type: string, description: 面向用户的可读提示 }
+        trace_id: { type: string }
+        details:
+          type: object
+          additionalProperties: true
+          description: 结构化补充信息；禁止含 Token/堆栈/隐私数据
+
+    Paginated:
+      type: object
+      properties:
+        items: { type: array, items: { type: object } }
+        next_cursor: { type: string, nullable: true }
+        has_more: { type: boolean }
+
+    Workspace:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        core_tenant_id: { type: string, description: "CHAR(26) ULID；非 merchant_id" }
+        name: { type: string }
+        status: { type: string, enum: [ACTIVE, SUSPENDED, ARCHIVED] }
+        default_timezone: { type: string }
+        default_locale: { type: string }
+
+    WorkspaceMember:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        core_user_id: { type: string }
+        role:
+          type: string
+          enum: [OWNER, ADMIN, CONTENT_MANAGER, PUBLISHER, ANALYST, CRM, ADS_MANAGER, COLLABORATOR, VIEWER]
+        status: { type: string, enum: [INVITED, ACTIVE, SUSPENDED, REMOVED] }
+
+    Connection:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        platform: { type: string, enum: [YOUTUBE, INSTAGRAM, FACEBOOK_PAGE, TIKTOK] }
+        display_name: { type: string }
+        granted_scopes: { type: array, items: { type: string } }
+        connection_status:
+          type: string
+          enum: [PENDING_AUTH, CONNECTED, LIMITED, EXPIRED, REVOKED, ERROR, DISCONNECTED]
+        last_sync_at: { type: string, format: date-time, nullable: true }
+        api_version: { type: string }
+      description: 绝不返回任何 Token / 凭证字段
+
+    Capability:
+      type: object
+      properties:
+        capability: { type: string }
+        status: { type: string, enum: [SUPPORTED, LIMITED, MANUAL_REQUIRED, UNAVAILABLE, UNKNOWN] }
+        required_permission: { type: string, nullable: true }
+        verified_at: { type: string, format: date-time, nullable: true }
+
+    Content:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        content_type: { type: string }
+        title: { type: string }
+        description: { type: string }
+        status:
+          type: string
+          enum: [DRAFT, PROCESSING, READY, REVIEW_REQUIRED, APPROVED, SCHEDULED, PUBLISHING, PUBLISHED, FAILED, CANCELLED, ARCHIVED]
+        creator_id: { type: string, format: ulid, nullable: true }
+        brand_id: { type: string, format: ulid, nullable: true }
+
+    ContentVersion:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        content_id: { type: string, format: ulid }
+        version_number: { type: integer }
+        language: { type: string }
+        approval_status: { type: string, enum: [PENDING, APPROVED, REJECTED] }
+        content_payload: { type: object }
+
+    MediaAsset:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        media_type: { type: string }
+        mime_type: { type: string }
+        size_bytes: { type: integer, format: int64 }
+        scan_status: { type: string, enum: [INITIATED, UPLOADING, UPLOADED, SCANNING, CLEAN, REJECTED] }
+        processing_status: { type: string, enum: [NONE, PROCESSING, READY, FAILED, DELETED] }
+        checksum: { type: string }
+
+    PublishJob:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        content_version_id: { type: string, format: ulid }
+        connection_id: { type: string, format: ulid }
+        scheduled_at: { type: string, format: date-time, nullable: true }
+        status:
+          type: string
+          enum: [QUEUED, SUBMITTING, ACCEPTED, PUBLISHING, PUBLISHED, VERIFIED, FAILED, UNKNOWN, ACTION_REQUIRED, CANCELLED]
+        attempt_count: { type: integer }
+        last_error_code: { type: string, nullable: true }
+      description: |
+        ACCEPTED 不等于 PUBLISHED；PUBLISHED 需平台成功证据；VERIFIED 需回查或可信回执。
+        UNKNOWN/ACTION_REQUIRED 不得标为成功。
+
+    PublishReceipt:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        publish_job_id: { type: string, format: ulid }
+        external_post_id: { type: string }
+        accepted_at: { type: string, format: date-time }
+        published_at: { type: string, format: date-time, nullable: true }
+        verified_at: { type: string, format: date-time, nullable: true }
+        verification_source: { type: string }
+
+    EngagementEvent:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        event_type: { type: string }
+        source: { type: string, enum: [OFFICIAL_API, OFFICIAL_WEBHOOK, MANUAL, IMPORTED] }
+        status: { type: string, enum: [NEW, ACKNOWLEDGED, IN_PROGRESS, REPLIED, CONVERTED, IGNORED, CLOSED] }
+        occurred_at: { type: string, format: date-time }
+      description: MANUAL 来源必须明确标记，不伪装为官方数据
+
+    MetricSnapshot:
+      type: object
+      properties:
+        metric_code: { type: string }
+        metric_value: { type: number }
+        metric_unit: { type: string }
+        source:
+          type: string
+          enum: [OFFICIAL_API, OFFICIAL_WEBHOOK, GCOS_OWN, MANUAL, IMPORTED, AI_DERIVED, ESTIMATED]
+        collected_at: { type: string, format: date-time }
+        period_start: { type: string, format: date-time }
+        period_end: { type: string, format: date-time }
+        definition_version: { type: string }
+        freshness: { type: string, enum: [FRESH, DELAYED, STALE, PARTIAL, UNAVAILABLE] }
+
+    GrowthPage:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        page_reference: { type: string, description: W1/W3 Website Engine 引用，不自建内核 }
+        bindings: { type: object }
+        status: { type: string, enum: [DRAFT, REVIEW, PUBLISHED, ARCHIVED] }
+
+    Lead:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        name: { type: string }
+        source_touchpoint_id: { type: string, format: ulid, nullable: true }
+        lifecycle_status:
+          type: string
+          enum: [NEW, QUALIFIED, CONTACTED, ENGAGED, CONVERTED, DISQUALIFIED, LOST, ARCHIVED]
+
+    AdCampaign:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        ad_account_id: { type: string, format: ulid }
+        name: { type: string }
+        objective: { type: string }
+        status: { type: string, enum: [DRAFT, REVIEW, AUTHORIZED, SUBMITTED, ACTIVE, PAUSED, ENDED, REJECTED] }
+        currency: { type: string, description: 预算必须有币种；预算≠实际花费；不含 GCOS 服务费 }
+
+    Recommendation:
+      type: object
+      properties:
+        id: { type: string, format: ulid }
+        recommendation_type: { type: string }
+        evidence_reference: { type: string }
+        confidence: { type: string }
+        suggested_action: { type: string }
+        expected_impact: { type: string }
+        risk_note: { type: string }
+        status: { type: string, enum: [GENERATED, ACCEPTED, REJECTED, EXECUTED, EXPIRED] }
+
+paths:
+  # ---------- Workspace ----------
+  /workspaces:
+    get:
+      tags: [Workspace]
+      summary: 列出当前用户可访问的工作空间
+      operationId: listWorkspaces
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Workspace' } } } } }
+    post:
+      tags: [Workspace]
+      summary: 创建工作空间（绑定可信 core_tenant_id）
+      operationId: createWorkspace
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Workspace' } } } }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /workspaces/{workspaceId}:
+    get:
+      tags: [Workspace]
+      summary: 读取工作空间
+      operationId: getWorkspace
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Workspace' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Workspace]
+      summary: 更新工作空间（需 social.workspace.manage）
+      operationId: updateWorkspace
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /workspaces/{workspaceId}/members:
+    get:
+      tags: [Workspace]
+      summary: 列出成员
+      operationId: listMembers
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/WorkspaceMember' } } } } }
+    post:
+      tags: [Workspace]
+      summary: 邀请成员
+      operationId: inviteMember
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { description: Created }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------- Connections ----------
+  /workspaces/{workspaceId}/connections:
+    get:
+      tags: [Connection]
+      summary: 列出平台连接（不含凭证）
+      operationId: listConnections
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Connection' } } } } }
+  /workspaces/{workspaceId}/connections/{platform}/authorize:
+    post:
+      tags: [Connection]
+      summary: 发起官方 OAuth（生成 state 防 CSRF）
+      operationId: authorizeConnection
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: 返回官方授权 URL }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /workspaces/{workspaceId}/connections/callback:
+    get:
+      tags: [Connection]
+      summary: OAuth 回调（验 state、换取凭证、加密存储）
+      operationId: connectionCallback
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '302': { description: 重定向到连接成功页 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /workspaces/{workspaceId}/connections/{id}:
+    delete:
+      tags: [Connection]
+      summary: 解除连接并清理凭证
+      operationId: revokeConnection
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '204': { description: No Content }
+  /workspaces/{workspaceId}/connections/{id}/capabilities:
+    get:
+      tags: [Connection]
+      summary: 查询连接能力矩阵
+      operationId: getConnectionCapabilities
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Capability' } } } } }
+
+  # ---------- Content ----------
+  /workspaces/{workspaceId}/content:
+    get:
+      tags: [Content]
+      summary: 列出内容
+      operationId: listContent
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/Cursor' }, { $ref: '#/components/parameters/Limit' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Paginated' } } } }
+    post:
+      tags: [Content]
+      summary: 创建内容（DRAFT）
+      operationId: createContent
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Content' } } } }
+  /workspaces/{workspaceId}/content/{id}:
+    get:
+      tags: [Content]
+      summary: 读取内容
+      operationId: getContent
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Content]
+      summary: 更新内容（需 social.content.edit）
+      operationId: updateContent
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /workspaces/{workspaceId}/content/{id}/versions:
+    post:
+      tags: [Content]
+      summary: 创建内容版本
+      operationId: createContentVersion
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/ContentVersion' } } } }
+  /workspaces/{workspaceId}/content/{id}/approve:
+    post:
+      tags: [Content]
+      summary: 审批内容（需 social.content.approve）
+      operationId: approveContent
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------- AI ----------
+  /workspaces/{workspaceId}/ai/tasks:
+    post:
+      tags: [AI]
+      summary: 创建 AI 任务（默认草稿，不自动发布）
+      operationId: createAiTask
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '202': { description: Accepted }
+        '429': { $ref: '#/components/responses/TooMany' }
+  /workspaces/{workspaceId}/ai/tasks/{taskId}:
+    get:
+      tags: [AI]
+      summary: 查询 AI 任务状态与成本
+      operationId: getAiTask
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+  /workspaces/{workspaceId}/ai/tasks/{taskId}/confirm:
+    post:
+      tags: [AI]
+      summary: 确认 AI 结果（人工控制）
+      operationId: confirmAiResult
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+
+  # ---------- Media ----------
+  /workspaces/{workspaceId}/media/init-upload:
+    post:
+      tags: [Media]
+      summary: 初始化分片上传
+      operationId: initUpload
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '201': { description: Created with upload session }
+  /workspaces/{workspaceId}/media/{id}/chunk:
+    put:
+      tags: [Media]
+      summary: 上传分片（支持断点续传）
+      operationId: uploadChunk
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+  /workspaces/{workspaceId}/media/{id}/complete:
+    post:
+      tags: [Media]
+      summary: 完成上传（触发扫描与处理）
+      operationId: completeUpload
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '202': { description: Accepted }
+  /workspaces/{workspaceId}/media/{id}/download-url:
+    post:
+      tags: [Media]
+      summary: 获取限时签名下载 URL（需归属/扫描状态校验）
+      operationId: getDownloadUrl
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK with expiring URL }
+        '409': { description: 文件未 CLEAN，拒绝下载 }
+
+  # ---------- Publishing ----------
+  /workspaces/{workspaceId}/publishing/jobs:
+    post:
+      tags: [Publishing]
+      summary: 创建发布任务（每目标连接独立任务）
+      operationId: createPublishJob
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '202': { description: Accepted, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PublishJob' } } } } }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Publishing]
+      summary: 列出发布任务
+      operationId: listPublishJobs
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/Cursor' }, { $ref: '#/components/parameters/Limit' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Paginated' } } } }
+  /workspaces/{workspaceId}/publishing/jobs/{id}:
+    get:
+      tags: [Publishing]
+      summary: 读取发布任务与回执
+      operationId: getPublishJob
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+  /workspaces/{workspaceId}/publishing/jobs/{id}/cancel:
+    post:
+      tags: [Publishing]
+      summary: 取消未执行排期
+      operationId: cancelPublishJob
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+  /workspaces/{workspaceId}/publishing/jobs/{id}/recheck:
+    post:
+      tags: [Publishing]
+      summary: 回查平台发布状态（超时先回查，不重复发布）
+      operationId: recheckPublishJob
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+  /workspaces/{workspaceId}/publishing/calendar:
+    get:
+      tags: [Publishing]
+      summary: 发布日历（日/周/月，含时区）
+      operationId: getPublishingCalendar
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+
+  # ---------- Engagement ----------
+  /workspaces/{workspaceId}/engagement:
+    get:
+      tags: [Engagement]
+      summary: 列出互动
+      operationId: listEngagement
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EngagementEvent' } } } } }
+  /workspaces/{workspaceId}/engagement/{id}/reply:
+    post:
+      tags: [Engagement]
+      summary: 回复互动（需平台能力与非高风险校验）
+      operationId: replyEngagement
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '201': { description: Created }
+        '501': { description: 平台不支持（MANUAL_REQUIRED/UNAVAILABLE） }
+  /workspaces/{workspaceId}/engagement/manual:
+    post:
+      tags: [Engagement]
+      summary: 人工记录互动（标记 MANUAL）
+      operationId: createManualEngagement
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '201': { description: Created }
+
+  # ---------- Analytics ----------
+  /workspaces/{workspaceId}/analytics/metrics:
+    get:
+      tags: [Analytics]
+      summary: 查询指标（含来源与口径版本）
+      operationId: getMetrics
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/MetricSnapshot' } } } } }
+  /workspaces/{workspaceId}/analytics/attribution:
+    get:
+      tags: [Analytics]
+      summary: 查询归因结果（标注模型与窗口）
+      operationId: getAttribution
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+  /workspaces/{workspaceId}/analytics/sync:
+    post:
+      tags: [Analytics]
+      summary: 触发数据同步任务
+      operationId: syncAnalytics
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '202': { description: Accepted }
+
+  # ---------- GrowthPage ----------
+  /workspaces/{workspaceId}/growth-pages:
+    get:
+      tags: [GrowthPage]
+      summary: 列出 Growth Page
+      operationId: listGrowthPages
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [GrowthPage]
+      summary: 创建 Growth Page（绑定 W1/W3 page_reference）
+      operationId: createGrowthPage
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/GrowthPage' } } } }
+  /workspaces/{workspaceId}/growth-pages/{id}/publish:
+    post:
+      tags: [GrowthPage]
+      summary: 通过 Website Engine 发布（不自建引擎）
+      operationId: publishGrowthPage
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '202': { description: Accepted }
+
+  # ---------- CRM ----------
+  /workspaces/{workspaceId}/leads:
+    get:
+      tags: [CRM]
+      summary: 列出线索
+      operationId: listLeads
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Lead' } } } } }
+    post:
+      tags: [CRM]
+      summary: 创建线索
+      operationId: createLead
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { description: Created }
+  /workspaces/{workspaceId}/leads/{id}/qualify:
+    post:
+      tags: [CRM]
+      summary: 线索资格判定（状态变更记录操作者与来源）
+      operationId: qualifyLead
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+
+  # ---------- Ads ----------
+  /workspaces/{workspaceId}/ads/accounts:
+    get:
+      tags: [Ads]
+      summary: 列出广告账户连接
+      operationId: listAdAccounts
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+  /workspaces/{workspaceId}/ads/campaigns:
+    post:
+      tags: [Ads]
+      summary: 创建广告活动草稿
+      operationId: createAdCampaign
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/AdCampaign' } } } }
+  /workspaces/{workspaceId}/ads/campaigns/{id}/submit:
+    post:
+      tags: [Ads]
+      summary: 提交平台（需明确用户授权与能力检查）
+      operationId: submitAdCampaign
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '202': { description: Accepted }
+        '501': { description: 平台未开放 }
+  /workspaces/{workspaceId}/ads/campaigns/{id}/budget:
+    post:
+      tags: [Ads]
+      summary: 修改预算（需 ads.budget.approve 与阈值二次确认）
+      operationId: changeAdBudget
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------- Insights ----------
+  /workspaces/{workspaceId}/insights/recommendations:
+    get:
+      tags: [Insights]
+      summary: 列出增长建议（含证据与置信度）
+      operationId: listRecommendations
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Recommendation' } } } } }
+  /workspaces/{workspaceId}/insights/recommendations/{id}/accept:
+    post:
+      tags: [Insights]
+      summary: 采纳建议（可生成任务，不自动执行高风险动作）
+      operationId: acceptRecommendation
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }]
+      responses:
+        '200': { description: OK }
+
+  # ---------- Audit ----------
+  /workspaces/{workspaceId}/audit:
+    get:
+      tags: [Audit]
+      summary: 查询审计日志（含高风险操作）
+      operationId: listAudit
+      parameters: [{ $ref: '#/components/parameters/WorkspaceId' }, { $ref: '#/components/parameters/Cursor' }]
+      responses:
+        '200': { description: OK }
