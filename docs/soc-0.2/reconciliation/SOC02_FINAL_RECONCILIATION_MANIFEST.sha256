@@ -1,0 +1,12 @@
+# GCOS Social OS — SOC-0.2 Final Reconciliation Manifest (SHA256)
+# Task: GCOS-SOC-0.2-FINAL-EVIDENCE-RECONCILIATION-001
+# Generated: 2026-12-14
+# Scope: all SOC-0.2 final reconciliation report markdown files in docs/soc-0.2/reconciliation/,
+#        excluding this manifest file itself (no self-reference).
+# Verify from docs/soc-0.2/reconciliation/: sha256sum -c SOC02_FINAL_RECONCILIATION_MANIFEST.sha256
+# New evidence baseline: b9e01714cfb4c7003e42d64a30356c007103c37cde199b1c6f0039272a4dff44
+# Independent branch: soc-0.2/final-evidence-reconciliation (base=soc-0.2/independent-audit head 8fb930ea)
+3d347f74832a814e342485bcdbe87af427a4e00dc031c75c2b66cbc14659963d *SOC02_FINAL_EVIDENCE_RECONCILIATION.md
+ffdf6d96baf55971a7bbd53e68d91132cc14013516eb9fe120292cdbd76e5191 *SOC02_FINAL_GATE_DECISION.md
+7f88ab60c1890e26057eeeab6e19f4c0532d8cd9a5e70722fc532821cd7cb141 *SOC02_GAP028_RLS_CONTROL_MATRIX.md
+c9fc67ed90e06804c3549c6b24a274c11005d98e052e9355ffdc9085d93c71ce *SOC02_SOC01_FINAL_SECURITY_REAUDIT.md
