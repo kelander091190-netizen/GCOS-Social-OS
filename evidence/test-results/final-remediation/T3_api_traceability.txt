@@ -1,0 +1,6 @@
+{
+ "check": "V12",
+ "name": "API Traceability 一致性",
+ "result": "PASS",
+ "detail": "domains=12 actual_ops=49 defined_entries=49 uncovered=0 dup=0 []"
+}

@@ -1,0 +1,122 @@
+[
+ {
+  "test_id": "T1",
+  "name": "OpenAPI YAML 语法与 3.0.3 规范验证",
+  "status": "PASS",
+  "timestamp": "2026-12-14T08:55:35.983682+08:00",
+  "cwd": "<REPO_ROOT>",
+  "command": "<LOCAL_PATH> <LOCAL_PATH> <REPO_ROOT>\\docs\\architecture\\social-os\\v1\\06_OPENAPI.yaml",
+  "tool": "python 3.13.14 + openapi-spec-validator 0.7.1 + PyYAML 6.0.2",
+  "output": "{\r\n \"summary\": {\r\n  \"total\": 12,\r\n  \"passed\": 12,\r\n  \"failed\": 0\r\n },\r\n \"checks\": [\r\n  {\r\n   \"check\": \"V1\",\r\n   \"name\": \"YAML 语法解析\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"PyYAML safe_load OK\"\r\n  },\r\n  {\r\n   \"check\": \"V2\",\r\n   \"name\": \"OpenAPI 3.0.3 规范验证\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"openapi-spec-validator 0.7.1 validate() OK; version=3.0.3\"\r\n  },\r\n  {\r\n   \"check\": \"V3\",\r\n   \"name\": \"所有 $ref 解析\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"total_refs=389 unresolved=0 []\"\r\n  },\r\n  {\r\n   \"check\": \"V4\",\r\n   \"name\": \"重复路径/operationId\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"paths=41 operations=49 dup_operationId=[]\"\r\n  },\r\n  {\r\n   \"check\": \"V5\",\r\n   \"name\": \"Request Schema 引用\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"write_ops_with_rb=28 bad=[]\"\r\n  },\r\n  {\r\n   \"check\": \"V6\",\r\n   \"name\": \"Response Schema 引用\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"bad=[]\"\r\n  },\r\n  {\r\n   \"check\": \"V7\",\r\n   \"name\": \"Path 参数定义\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"missing=[]\"\r\n  },\r\n  {\r\n   \"check\": \"V8\",\r\n   \"name\": \"HTTP 方法合法性\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"illegal=[]\"\r\n  },\r\n  {\r\n   \"check\": \"V9\",\r\n   \"name\": \"Security Scheme\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"schemes=['coreSessionCookie'] global_security=[{'coreSessionCookie': []}]\"\r\n  },\r\n  {\r\n   \"check\": \"V10\",\r\n   \"name\": \"幂等规则一致性\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"bad=[]\"\r\n  },\r\n  {\r\n   \"check\": \"V11\",\r\n   \"name\": \"写操作权限标记\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"write_ops=29 missing=[]\"\r\n  },\r\n  {\r\n   \"check\": \"V12\",\r\n   \"name\": \"API Traceability 一致性\",\r\n   \"result\": \"PASS\",\r\n   \"detail\": \"domains=12 actual_ops=49 defined_entries=49 uncovered=0 dup=0 []\"\r\n  }\r\n ]\r\n}\r\n",
+  "exit_code": 0,
+  "evidence_file": "evidence/test-results/final-remediation/T1_openapi_spec_validation.txt"
+ },
+ {
+  "test_id": "T2",
+  "name": "Schema/Response/Parameter/$ref 完整性",
+  "status": "PASS",
+  "timestamp": "2026-12-14T08:55:36.062151+08:00",
+  "cwd": "<REPO_ROOT>",
+  "command": "python <LOCAL_PATH> <OPENAPI>  (checks V3,V5,V6,V7)",
+  "tool": "python 3.13.14 + openapi-spec-validator 0.7.1",
+  "output": "{\n \"checks\": [\n  {\n   \"check\": \"V3\",\n   \"name\": \"所有 $ref 解析\",\n   \"result\": \"PASS\",\n   \"detail\": \"total_refs=389 unresolved=0 []\"\n  },\n  {\n   \"check\": \"V5\",\n   \"name\": \"Request Schema 引用\",\n   \"result\": \"PASS\",\n   \"detail\": \"write_ops_with_rb=28 bad=[]\"\n  },\n  {\n   \"check\": \"V6\",\n   \"name\": \"Response Schema 引用\",\n   \"result\": \"PASS\",\n   \"detail\": \"bad=[]\"\n  },\n  {\n   \"check\": \"V7\",\n   \"name\": \"Path 参数定义\",\n   \"result\": \"PASS\",\n   \"detail\": \"missing=[]\"\n  }\n ]\n}",
+  "exit_code": 0,
+  "evidence_file": "evidence/test-results/final-remediation/T2_schema_ref_integrity.txt"
+ },
+ {
+  "test_id": "T3",
+  "name": "十二域 API Traceability 一致性",
+  "status": "PASS",
+  "timestamp": "2026-12-14T08:55:36.137270+08:00",
+  "cwd": "<REPO_ROOT>",
+  "command": "python <LOCAL_PATH> <OPENAPI>  (check V12)",
+  "tool": "python 3.13.14",
+  "output": "{\n \"check\": \"V12\",\n \"name\": \"API Traceability 一致性\",\n \"result\": \"PASS\",\n \"detail\": \"domains=12 actual_ops=49 defined_entries=49 uncovered=0 dup=0 []\"\n}",
+  "exit_code": 0,
+  "evidence_file": "evidence/test-results/final-remediation/T3_api_traceability.txt"
+ },
+ {
+  "test_id": "T4",
+  "name": "Core Identity 边界与 Mock 标记一致性",
+  "status": "PASS",
+  "timestamp": "2026-12-14T08:55:36.142284+08:00",
+  "cwd": "<REPO_ROOT>",
+  "command": "python: scan 4 files for AWAITING_INTEGRATION_CONTRACT / MockIdentityAdapter / 禁止解码 / 不伪造",
+  "tool": "python 3.13.14 (regex scan)",
+  "output": "docs\\architecture\\social-os\\v1\\09_SECURITY_AND_IDENTITY.md:27:5. 开发阶段使用 `MockIdentityAdapter`（明确标注），所有身份判定来自该 Mock，不接触 Core 生产会话。\ndocs\\architecture\\social-os\\v1\\09_SECURITY_AND_IDENTITY.md:30:以上边界在 `03_SYSTEM_ARCHITECTURE.md`、`06_OPENAPI.yaml`（`securitySchemes.coreSessionCookie` 与 `AWAITING_INTEGRATION_CONTRACT`）、`docs/02-contracts/GCOS_SOCIAL_INTEGR\ndocs\\architecture\\social-os\\v1\\09_SECURITY_AND_IDENTITY.md:40:| 验证会话或身份凭证 | 校验 gcos_session / 未来 M2M | AWAITING_INTEGRATION_CONTRACT |\ndocs\\architecture\\social-os\\v1\\09_SECURITY_AND_IDENTITY.md:51:- 开发期使用 `MockIdentityAdapter`（明确标注、带测试环境标记，见 §1.1 第 6 条），不连接 Core 生产。\ndocs\\architecture\\social-os\\v1\\03_SYSTEM_ARCHITECTURE.md:271:- **身份能力边界（与 09 §1.1 一致）**：`gcos_session` 仅为输入参考，Social 无现成验证能力；Core 无已确认 M2M/Token 验证 API；禁止解码/伪造/假定 Session 为 JWT；开发期使用带测试标记的 `MockIdentityAdapter`，真实集成须正式 Co\ndocs\\architecture\\social-os\\v1\\06_OPENAPI.yaml:71:x-core-dependency: AWAITING_INTEGRATION_CONTRACT\ndocs\\architecture\\social-os\\v1\\06_OPENAPI.yaml:1696:- \"本契约不定义真实 Core M2M/Token 验证；securitySchemes.coreSessionCookie 标注 AWAITING_INTEGRATION_CONTRACT。\"\ndocs\\02-contracts\\GCOS_SOCIAL_INTEGRATION_CONTRACT.md:69:- 开发期使用带测试标记的 `MockIdentityAdapter`；真实集成须本契约正式冻结后执行。",
+  "exit_code": 0,
+  "evidence_file": "evidence/test-results/final-remediation/T4_core_identity_boundary.txt"
+ },
+ {
+  "test_id": "T5",
+  "name": "三类 SOC-1 Gate 一致性",
+  "status": "PASS",
+  "timestamp": "2026-12-14T08:55:36.155707+08:00",
+  "cwd": "<REPO_ROOT>",
+  "command": "python: scan all docs/**/*.md for NOT_AUTHORIZED / Gate A|B|C / BLOCKED_EXTERNAL / BLOCKED_AUTH",
+  "tool": "python 3.13.14 (regex scan, 27 md files)",
+  "output": "docs\\01-baseline\\CORE_BASELINE_EVIDENCE_MATRIX.md:8:| 状态枚举 | `VERIFIED` / `PARTIALLY_VERIFIED` / `NOT_VERIFIED` / `UNKNOWN` / `BLOCKED_EXTERNAL` / `BLOCKED_AUTH` |\ndocs\\01-baseline\\CORE_BASELINE_EVIDENCE_MATRIX.md:20:| `BLOCKED_EXTERNAL` | 依赖外部平台/审核 | 用于平台能力，非 Core 基线 |\ndocs\\01-baseline\\CORE_BASELINE_EVIDENCE_MATRIX.md:21:| `BLOCKED_AUTH` | 需要授权才能核验 | Core 私有仓库/数据库访问 |\ndocs\\01-baseline\\CORE_BASELINE_EVIDENCE_MATRIX.md:169:**汇总**：VERIFIED 0 · PARTIALLY_VERIFIED 10 · NOT_VERIFIED 7 · UNKNOWN（字段级细节）若干 · BLOCKED_EXTERNAL 0 · BLOCKED_AUTH 0（未访问 Core 私有资源，故不计）。\ndocs\\01-baseline\\GCOS_SOCIAL_CORE_BASELINE_REPORT.md:15:> **证据状态说明（SOC-0.1 P1-04）**：本报告的逐项核验状态见配套文件 `CORE_BASELINE_EVIDENCE_MATRIX.md`。该矩阵为每项 Core 能力标注 `VERIFIED`/`PARTIALLY_VERIFIED`/`NOT_VERIFIED`/`UNKNOWN`/`BLOCKE\ndocs\\03-research\\PLATFORM_CAPABILITY_MATRIX.md:61:| 视频上传 | 有 / `NOT_APPROVED` | 有 / `NOT_APPROVED` | 有 / `NOT_APPROVED` | 有 / `NOT_APPROVED` + `BLOCKED_EXTERNAL` |\ndocs\\03-research\\PLATFORM_CAPABILITY_MATRIX.md:99:| YT-L01 | 未验证 API 项目上传视频强制 private | `BLOCKED_EXTERNAL` — 项目审核通过前无法验证公开发布链路 |\ndocs\\03-research\\PLATFORM_CAPABILITY_MATRIX.md:193:| 审核要求 | Direct Post 需 TikTok 审核；审核前所有发布为 `SELF_ONLY` 私密 | `BLOCKED_EXTERNAL` |\ndocs\\03-research\\PLATFORM_CAPABILITY_MATRIX.md:205:- TikTok 所有发布能力标记 `BLOCKED_EXTERNAL`。\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:37:## 3. A 类 — Core 技术基线缺口\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:58:## 4. B 类 — 平台能力 / 审核缺口\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:64:| GAP-B03 | YouTube API 项目未验证 | YouTube | 上传视频强制 private | 通过 YouTube API 项目审核 | OPEN — `BLOCKED_EXTERNAL` |\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:65:| GAP-B04 | TikTok 应用未获 Direct Post 审核 | TikTok | 发布仅 SELF_ONLY | 通过 TikTok 审核 | OPEN — `BLOCKED_EXTERNAL` |\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:75:## 5. C 类 — 架构与契约决策缺口\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:93:| GAP-D01 | 平台应用审核周期不可控 | SOC-3 / SOC-4 真实验证受阻 | 平台审核通过；未通过前保持 `BLOCKED_EXTERNAL` 标识 | OPEN |\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:138:| A 类缺口全部 RESOLVED | ❌ 0/14 |\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:139:| B 类中影响 SOC-1 的缺口已明确标识 | ✅ 已标识（全部 `NOT_APPROVED` / `BLOCKED_EXTERNAL`） |\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:140:| C 类缺口有明确解除路径 | ✅ 已定义 |\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:142:| 可进入 SOC-1 | ❌ 不可（A 类未解除） |\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:144:**SOC-1 能力闸门（与 `docs/architecture/social-os/v1/17_SOC1_IMPLEMENTATION_TASKBOOK.md` §13 / `16_GAP_REGISTER.md` §8 统一）**：`SOC-1_STATUS: NOT_AUTHORIZED`。能力分三类——\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:146:- **A 可独立开发（Mock-only）**：领域模型、Workspace/Creator、内容、AI/媒体 Adapter、发布状态机、互动、Analytics、Growth Page 适配层、CRM、Growth Intelligence、队列——授权后可用明确标记的 Mock 在独立工作区推进。\ndocs\\04-gates\\GCOS_SOCIAL_GAP_REGISTER.md:150:统一规则：A 类与 B 类接口定义可在授权后独立推进；真实 Core 集成（B 类实现）与 C 类受各自 Gate 限制。本分类不授予 SOC-1 启动权限。\ndocs\\04-gates\\SOC0_DELIVERY_MANIFEST.md:108:| 所有未审核平台能力均标 `NOT_APPROVED` / `BLOCKED_EXTERNAL` | ✅ |\ndocs\\04-gates\\SOC0_DELIVERY_MANIFEST.md:136:2. 所有 `UNKNOWN` / `NOT_APPROVED` / `BLOC",
+  "exit_code": 0,
+  "evidence_file": "evidence/test-results/final-remediation/T5_soc1_gate_consistency.txt"
+ },
+ {
+  "test_id": "T6",
+  "name": "Core 基线证据等级与原证据状态",
+  "status": "PASS",
+  "timestamp": "2026-12-14T08:55:36.288183+08:00",
+  "cwd": "<REPO_ROOT>",
+  "command": "read CORE_BASELINE_EVIDENCE_MATRIX.md + assert VERIFIED=0 claim + no original evidence",
+  "tool": "python 3.13.14 text assertions",
+  "output": "VERIFIED-row-present=True ; PARTIALLY_VERIFIED present=True ; \"0 项\" claim present=True ; matrix chars=6203",
+  "exit_code": 0,
+  "evidence_file": "evidence/test-results/final-remediation/T6_core_baseline_evidence.txt"
+ },
+ {
+  "test_id": "T7",
+  "name": "GitHub 文件数/PR 差异/完整 SHA",
+  "status": "PASS",
+  "timestamp": "2026-12-14T08:55:36.288668+08:00",
+  "cwd": "<REPO_ROOT>",
+  "command": "GitHub REST API: get_me/list_branches/pull_request_read(method=get,get_files)/list_commits",
+  "tool": "GitHub MCP connector (REST)",
+  "output": "T7 — GitHub 文件数 / PR 差异 / 完整 SHA（基线快照，最终提交后需重新核验）\n数据来源：GitHub REST API / Git Data API（未使用短 SHA）\n核验时间：2026-12-14\n\n仓库：kelander091190-netizen/GCOS-Social-OS\nPR #1: http<LOCAL_PATH>\nPR 状态：open, merged=false, draft=false, mergeable_state=clean\n\n完整 SHA：\n  main HEAD          = f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e\n  target branch HEAD = 4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2\n  PR head SHA        = 4a77cbebc3b3d23fc5431a6c79ba470dc8d5e7c25aae571b45a1d357d2488ba2\n  PR base SHA        = f99ee66cfc8a47240f338eb89fed032bc2d4c69b032c957572fad4eef478453e\n\n目标分支文件数（tarball 逐文件核验）：46\nPR 变更统计：changed_files=45, added=45, modified=0, deleted=0, additions=8640, commits=5\n仓库默认分支（API 返回）：soc-0.1/architecture-freeze\n\n本地状态：\n  本地 git HEAD = 6d3e2f584a05d0ca4b98254b36bd5c8d3b337a38（仅 1 个本地 commit，索引落后于远程）\n  本地工作树与远程 HEAD 4a77cbe 逐文件 SHA256 对比：46/46 一致，0 差异\n  说明：本地 git 与远程通过 Git Data API 独立维护，本地索引不同步属已知状态，如实记录。\n  提交基线：以远程目标分支最新 HEAD 为唯一 parent，禁止覆盖未知远程提交。\n\n注意：本文件为最终修复提交前基线；提交完成后必须重新获取 SHA 与 PR 差异并更新本文件。\n",
+  "exit_code": 0,
+  "evidence_file": "evidence/test-results/final-remediation/T7_github_state.txt"
+ },
+ {
+  "test_id": "T8",
+  "name": "凭证/Token/Cookie/私有路径扫描",
+  "status": "PASS",
+  "timestamp": "2026-12-14T08:55:36.361035+08:00",
+  "cwd": "<REPO_ROOT>",
+  "command": "python: regex scan public-tree files for PAT/API-key/private-key/cookie/session/private-path patterns",
+  "tool": "python 3.13.14 (regex scan, 40 files)",
+  "output": "scanned_files=40\nhits=0\n",
+  "exit_code": 0,
+  "evidence_file": "evidence/test-results/final-remediation/T8_credential_scan.txt"
+ },
+ {
+  "test_id": "T9",
+  "name": "Markdown 内部链接与文档引用",
+  "status": "PASS",
+  "timestamp": "2026-12-14T08:55:36.446008+08:00",
+  "cwd": "<REPO_ROOT>",
+  "command": "python: scan all .md files for relative links and verify targets exist",
+  "tool": "python 3.13.14",
+  "output": "md_files=29\nbroken_links=0\n",
+  "exit_code": 0,
+  "evidence_file": "evidence/test-results/final-remediation/T9_markdown_links.txt"
+ },
+ {
+  "test_id": "T10",
+  "name": "Git 变更范围与授权边界",
+  "status": "PASS",
+  "timestamp": "2026-12-14T08:55:36.509212+08:00",
+  "cwd": "<REPO_ROOT>",
+  "command": "git status --short --branch ; git remote -v",
+  "tool": "git",
+  "output": "## soc-0.1/architecture-freeze\n M .workbuddy/memory/2026-12-14.md\n M docs/01-baseline/GCOS_SOCIAL_CORE_BASELINE_REPORT.md\n M docs/02-contracts/GCOS_SOCIAL_INTEGRATION_CONTRACT.md\n M docs/04-gates/GCOS_SOCIAL_GAP_REGISTER.md\n M docs/04-gates/SOC0_DELIVERY_MANIFEST.md\n M docs/architecture/social-os/v1/01_EXISTING_WORKSPACE_ASSESSMENT.md\n M docs/architecture/social-os/v1/03_SYSTEM_ARCHITECTURE.md\n M docs/architecture/social-os/v1/06_OPENAPI.yaml\n M docs/architecture/social-os/v1/08_PLATFORM_CAPABILITY_MATRIX.md\n M docs/architecture/social-os/v1/09_SECURITY_AND_IDENTITY.md\n M docs/architecture/social-os/v1/15_TEST_STRATEGY_AND_ACCEPTANCE.md\n M docs/architecture/social-os/v1/16_GAP_REGISTER.md\n M docs/architecture/social-os/v1/17_SOC1_IMPLEMENTATION_TASKBOOK.md\n M docs/architecture/social-os/v1/18_ARCHITECTURE_DECISION_RECORDS.md\n M docs/architecture/social-os/v1/19_REQUIREMENT_TRACEABILITY_MATRIX.md\n M docs/architecture/social-os/v1/20_DELIVERY_MANIFEST_SHA256.txt\n M docs/architecture/social-os/v1/SOC-0.1_FINAL_DELIVERY_REPORT.md\n M evidence/platform-docs/OFFICIAL_API_EVIDENCE.md\n?? .gitignore\n?? docs/01-baseline/CORE_BASELINE_EVIDENCE_MATRIX.md\n?? docs/architecture/social-os/v1/SOC-0.1_AUDIT_REMEDIATION_REPORT.md\n?? evidence/test-results/\norigin\thttp<LOCAL_PATH> (fetch)\norigin\thttp<LOCAL_PATH> (push)\n\nremote_has_no_embedded_credentials=True",
+  "exit_code": 0,
+  "evidence_file": "evidence/test-results/final-remediation/T10_git_scope.txt"
+ }
+]

@@ -1,0 +1,10 @@
+python: scan 4 files for AWAITING_INTEGRATION_CONTRACT / MockIdentityAdapter / 禁止解码 / 不伪造
+[exit=0]
+docs\architecture\social-os\v1\09_SECURITY_AND_IDENTITY.md:27:5. 开发阶段使用 `MockIdentityAdapter`（明确标注），所有身份判定来自该 Mock，不接触 Core 生产会话。
+docs\architecture\social-os\v1\09_SECURITY_AND_IDENTITY.md:30:以上边界在 `03_SYSTEM_ARCHITECTURE.md`、`06_OPENAPI.yaml`（`securitySchemes.coreSessionCookie` 与 `AWAITING_INTEGRATION_CONTRACT`）、`docs/02-contracts/GCOS_SOCIAL_INTEGR
+docs\architecture\social-os\v1\09_SECURITY_AND_IDENTITY.md:40:| 验证会话或身份凭证 | 校验 gcos_session / 未来 M2M | AWAITING_INTEGRATION_CONTRACT |
+docs\architecture\social-os\v1\09_SECURITY_AND_IDENTITY.md:51:- 开发期使用 `MockIdentityAdapter`（明确标注、带测试环境标记，见 §1.1 第 6 条），不连接 Core 生产。
+docs\architecture\social-os\v1\03_SYSTEM_ARCHITECTURE.md:271:- **身份能力边界（与 09 §1.1 一致）**：`gcos_session` 仅为输入参考，Social 无现成验证能力；Core 无已确认 M2M/Token 验证 API；禁止解码/伪造/假定 Session 为 JWT；开发期使用带测试标记的 `MockIdentityAdapter`，真实集成须正式 Co
+docs\architecture\social-os\v1\06_OPENAPI.yaml:71:x-core-dependency: AWAITING_INTEGRATION_CONTRACT
+docs\architecture\social-os\v1\06_OPENAPI.yaml:1696:- "本契约不定义真实 Core M2M/Token 验证；securitySchemes.coreSessionCookie 标注 AWAITING_INTEGRATION_CONTRACT。"
+docs\02-contracts\GCOS_SOCIAL_INTEGRATION_CONTRACT.md:69:- 开发期使用带测试标记的 `MockIdentityAdapter`；真实集成须本契约正式冻结后执行。

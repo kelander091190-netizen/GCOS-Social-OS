@@ -1,0 +1,11 @@
+OPENAPI_3_0_3_SPEC_VALIDATION: FAIL
+OpenAPIValidationError: {'required': False, 'description': 'No request body; identified by resource id and idempotency key'} is not valid under any of the given schemas
+
+Failed validating 'oneOf' in schema['properties']['paths']['patternProperties']['^\\/']['patternProperties']['^(get|put|post|delete|options|head|patch|trace)$']['properties']['requestBody']:
+    {'oneOf': [{'$ref': '#/definitions/RequestBody'},
+               {'$ref': '#/definitions/Reference'}]}
+
+On instance['paths']['/workspaces/{workspaceId}/connections/{id}']['delete']['requestBody']:
+    {'required': False,
+     'description': 'No request body; identified by resource id and '
+                    'idempotency key'}

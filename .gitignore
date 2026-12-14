@@ -1,0 +1,65 @@
+# ============================================================
+# GCOS Social OS — 仓库忽略规则（SOC-0.1 P2-04）
+# 目的：防止本地密钥、凭证、日志、缓存、工作状态文件被上传
+# ============================================================
+
+# 环境变量与本地密钥
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+*.secret
+secrets/
+credentials/
+
+# 本地凭证与 token 文件
+*token*
+*credential*
+!.gitkeep
+.netrc
+
+# 工作日志与内部工作状态（不应进入公开仓库）
+.workbuddy/memory/
+.workbuddy/session/
+.workbuddy/*.log
+*.worklog
+
+# 日志
+*.log
+logs/
+
+# 缓存与临时文件
+.cache/
+cache/
+tmp/
+temp/
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+
+# 本地 IDE / 编辑器
+.idea/
+.vscode/
+*.code-workspace
+
+# 私有测试数据与本地数据库
+*.sqlite
+*.db
+*.dump
+test-data-private/
+fixtures/private/
+
+# 依赖目录（未来代码阶段）
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+
+# 注意：本文件不追溯已从 Git 历史中删除的敏感内容。
+# 如历史中曾提交真实凭证，必须撤销凭证并按需 rewrite 历史。

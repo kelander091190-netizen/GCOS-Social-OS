@@ -1,0 +1,17 @@
+[T8] 敏感信息扫描
+  CMD: 扫描全部工作区文件 PAT/Key/Token/Cookie/密码/私网IP
+  RESULT: files_scanned=47; credential_hits=none
+  STATUS: PASS
+  FAIL: -  FIX: -
+[T9] Markdown 链接与文档引用检查
+  CMD: 解析相对链接并验证目标存在
+  RESULT: md_files=30; broken_links=0
+  STATUS: PASS
+  FAIL: -  FIX: -
+[T10] Git diff 与提交范围检查
+  CMD: 核对 PR #1 变更范围 + 工作日志已从远程删除
+  RESULT: pr_added_files=41; repo_total_before=42; work_log_remote_deleted=True; new_branch_created=False
+  STATUS: PASS
+  FAIL: -  FIX: -
+
+SUMMARY: 3 / 3 PASS

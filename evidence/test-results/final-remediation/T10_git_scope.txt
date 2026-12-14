@@ -1,0 +1,29 @@
+$ git status --short --branch ; git remote -v
+[exit=0]
+## soc-0.1/architecture-freeze
+ M .workbuddy/memory/2026-12-14.md
+ M docs/01-baseline/GCOS_SOCIAL_CORE_BASELINE_REPORT.md
+ M docs/02-contracts/GCOS_SOCIAL_INTEGRATION_CONTRACT.md
+ M docs/04-gates/GCOS_SOCIAL_GAP_REGISTER.md
+ M docs/04-gates/SOC0_DELIVERY_MANIFEST.md
+ M docs/architecture/social-os/v1/01_EXISTING_WORKSPACE_ASSESSMENT.md
+ M docs/architecture/social-os/v1/03_SYSTEM_ARCHITECTURE.md
+ M docs/architecture/social-os/v1/06_OPENAPI.yaml
+ M docs/architecture/social-os/v1/08_PLATFORM_CAPABILITY_MATRIX.md
+ M docs/architecture/social-os/v1/09_SECURITY_AND_IDENTITY.md
+ M docs/architecture/social-os/v1/15_TEST_STRATEGY_AND_ACCEPTANCE.md
+ M docs/architecture/social-os/v1/16_GAP_REGISTER.md
+ M docs/architecture/social-os/v1/17_SOC1_IMPLEMENTATION_TASKBOOK.md
+ M docs/architecture/social-os/v1/18_ARCHITECTURE_DECISION_RECORDS.md
+ M docs/architecture/social-os/v1/19_REQUIREMENT_TRACEABILITY_MATRIX.md
+ M docs/architecture/social-os/v1/20_DELIVERY_MANIFEST_SHA256.txt
+ M docs/architecture/social-os/v1/SOC-0.1_FINAL_DELIVERY_REPORT.md
+ M evidence/platform-docs/OFFICIAL_API_EVIDENCE.md
+?? .gitignore
+?? docs/01-baseline/CORE_BASELINE_EVIDENCE_MATRIX.md
+?? docs/architecture/social-os/v1/SOC-0.1_AUDIT_REMEDIATION_REPORT.md
+?? evidence/test-results/
+origin	http<LOCAL_PATH> (fetch)
+origin	http<LOCAL_PATH> (push)
+
+remote_has_no_embedded_credentials=True
